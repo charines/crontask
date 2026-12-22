@@ -2,6 +2,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&display=swap');
 
 @import "tailwindcss";
+/* Textos das skills não são fonte de classes. */
+@source not "../vendor";
 
 @theme {
   --color-primary: #11d473;
