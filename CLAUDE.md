@@ -1,5 +1,23 @@
 # CronTask
 
+## Fluxo de trabalho
+
+Funcionalidade nova ou mudança de comportamento, mesmo pedida em linguagem
+natural, segue as skills do fork do Matt Pocock: `grill-with-docs` →
+`to-spec` (seams aprovados) → `to-tickets` (fatias aprovadas) → `implement`
+(`tdd` nos seams combinados, depois `code-review`) → PR em rascunho. Bug
+começa por `diagnosing-bugs`. Cada etapa termina na aprovação explícita do
+Charles.
+
+- **Sessão nova:** `git submodule update --init --depth 1`, senão os symlinks
+  de `.claude/skills/` ficam quebrados. Ver `.claude/skills/FLUXO_ORIGEM.md`.
+- **Testes:** nenhum teste antes de os seams serem confirmados com o Charles.
+  Vermelho antes do verde, uma fatia por vez, com `npm test`.
+- **Git:** neste projeto o agente pode commitar e dar push em branch
+  `vibe/<assunto>` e abrir PR em rascunho (exceção à regra global). Nunca
+  commitar ou dar push na `main`, force-push ou merge sem pedido explícito.
+- **Antes do PR:** `./scripts/preflight.sh` passando.
+
 ## Stack
 
 - React 19 + Vite 7, JavaScript puro (sem TypeScript).
@@ -9,10 +27,12 @@
 - ESLint 9 (flat config, `eslint.config.js`): `no-unused-vars` ignora
   identificadores em `PascalCase` (ex.: componentes importados e não
   usados diretamente no JSX via spread).
-- Testes E2E com Playwright (`tests/crontask.spec.js`) — **sem
-  `playwright.config.js`**; os specs assumem `http://localhost:5173`
-  já rodando. Ver [[docs/README.md]] e `scripts/preflight.sh` para como
-  isso é tratado.
+- Testes rápidos com Vitest + Testing Library (jsdom), em
+  `src/**/*.test.{js,jsx}`: `npm test`.
+- Testes E2E com Playwright (`tests/crontask.spec.js`): `npm run test:e2e`.
+  O `playwright.config.js` usa o Chrome do sistema e **não tem
+  `webServer`**; os specs assumem `http://localhost:5173` já rodando. O
+  `scripts/preflight.sh` sobe e derruba o servidor.
 
 ## Arquitetura
 
@@ -31,3 +51,13 @@
   compatibilidade com o formato de `public/treino_alongamento.json` ao
   alterar a estrutura de dados de uma atividade.
 - Persistência é só `localStorage` — não há backend.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues de `charines/crontask`, via `gh` (na nuvem, só REST). Ver `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` + `docs/adr/` na raiz, criados quando surgir o primeiro termo ou decisão. Ver `docs/agents/domain.md`.

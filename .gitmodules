@@ -1,0 +1,4 @@
+[submodule "vendor/mattpocock-skills"]
+	path = vendor/mattpocock-skills
+	url = https://github.com/charines/mattpocock-skills
+	shallow = true

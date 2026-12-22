@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -8,4 +8,10 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  test: {
+    environment: 'jsdom',
+    setupFiles: './vitest.setup.js',
+    // Os E2E do Playwright ficam em tests/ (npm run test:e2e).
+    include: ['src/**/*.test.{js,jsx}'],
+  },
 })

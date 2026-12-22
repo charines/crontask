@@ -7,12 +7,21 @@ PROJETO="$(basename "$(pwd)")"
 
 echo "=== Preflight: ${PROJETO} ==="
 
+# ─── TESTES RÁPIDOS (Vitest) ─────────────────────────────────────────────
+echo
+echo "--- Testes rápidos ---"
+if ! npm test; then
+  echo "ERRO: testes rápidos falharam." >&2
+  exit 1
+fi
+echo "Testes rápidos OK."
+
 # ─── TESTES (Playwright E2E) ────────────────────────────────────────────
-# Não há playwright.config.js com webServer configurado — os specs
+# O playwright.config.js não configura webServer — os specs
 # assumem http://localhost:5173 já rodando. Por isso o preflight sobe o
 # dev server, aguarda responder e sempre o derruba ao final (trap).
 echo
-echo "--- Testes ---"
+echo "--- Testes E2E ---"
 
 DEV_PID=""
 cleanup() {
@@ -23,7 +32,14 @@ cleanup() {
 }
 trap cleanup EXIT
 
-npm run dev -- --port 5173 --strictPort > /tmp/crontask-dev-server.log 2>&1 &
+# Um servidor esquecido na porta faria os testes rodarem contra ele.
+if curl -s -o /dev/null "http://localhost:5173"; then
+  echo "ERRO: a porta 5173 já está em uso. Encerre o servidor e rode de novo." >&2
+  exit 1
+fi
+
+# Vite direto, sem npm: assim DEV_PID é o próprio servidor e o trap o encerra.
+./node_modules/.bin/vite --port 5173 --strictPort > /tmp/crontask-dev-server.log 2>&1 &
 DEV_PID=$!
 
 echo "Aguardando dev server em http://localhost:5173 ..."
@@ -43,7 +59,7 @@ if ! npx playwright test; then
   echo "ERRO: testes falharam." >&2
   exit 1
 fi
-echo "Testes OK."
+echo "Testes E2E OK."
 
 # ─── LINT ────────────────────────────────────────────────────────────────
 echo
