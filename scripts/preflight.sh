@@ -7,12 +7,21 @@ PROJETO="$(basename "$(pwd)")"
 
 echo "=== Preflight: ${PROJETO} ==="
 
+# ─── TESTES RÁPIDOS (Vitest) ─────────────────────────────────────────────
+echo
+echo "--- Testes rápidos ---"
+if ! npm test; then
+  echo "ERRO: testes rápidos falharam." >&2
+  exit 1
+fi
+echo "Testes rápidos OK."
+
 # ─── TESTES (Playwright E2E) ────────────────────────────────────────────
-# Não há playwright.config.js com webServer configurado — os specs
+# O playwright.config.js não configura webServer — os specs
 # assumem http://localhost:5173 já rodando. Por isso o preflight sobe o
 # dev server, aguarda responder e sempre o derruba ao final (trap).
 echo
-echo "--- Testes ---"
+echo "--- Testes E2E ---"
 
 DEV_PID=""
 cleanup() {
@@ -43,7 +52,7 @@ if ! npx playwright test; then
   echo "ERRO: testes falharam." >&2
   exit 1
 fi
-echo "Testes OK."
+echo "Testes E2E OK."
 
 # ─── LINT ────────────────────────────────────────────────────────────────
 echo
