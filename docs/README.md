@@ -30,19 +30,28 @@ após o primeiro carregamento.
 
 ## Testes
 
-Os testes Playwright **não têm `playwright.config.js` com
-`webServer`** — eles assumem `http://localhost:5173` já respondendo.
+Testes rápidos (Vitest + Testing Library, em `src/**/*.test.{js,jsx}`),
+usados no ciclo de TDD:
+
+```bash
+npm test               # uma vez
+npm run test:watch     # contínuo
+```
+
+Os testes E2E (Playwright, em `tests/`) usam o Google Chrome do sistema. O
+`playwright.config.js` não configura `webServer`: os specs assumem
+`http://localhost:5173` já respondendo.
 `scripts/preflight.sh` cuida de subir e derrubar o dev server em volta
 da execução dos testes; para rodar manualmente:
 
 ```bash
 npm run dev            # terminal 1
-npx playwright test    # terminal 2
+npm run test:e2e       # terminal 2
 ```
 
 ## Scripts (`scripts/`)
 
-- `preflight.sh` — testes → lint → build → mirror. Qualquer falha
+- `preflight.sh` — testes rápidos → E2E → lint → build → mirror. Qualquer falha
   interrompe com exit code != 0.
 - `mirror.sh` — sincroniza esta pasta (`docs/`) para
   `~/Obsidian/Memorias/crontask/`.
