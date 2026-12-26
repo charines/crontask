@@ -67,7 +67,7 @@ export function parse(text) {
   }
 }
 
-function toStep({ name, durationSeconds, isBreak }) {
+export function toStep({ name, durationSeconds, isBreak }) {
   const step = { id: createId(), name: name.trim(), durationSeconds: toSeconds(durationSeconds) }
   return isBreak === true ? { ...step, isBreak } : step
 }
