@@ -105,6 +105,10 @@ test('usar uma sugestão deixa a cópia pronta para iniciar, sem rolar a tela', 
 
   await page.click('button:has-text("Iniciar Sequência")');
   await page.click('[aria-label="Pular etapa"]');
-  await expect(page.getByRole('heading', { name: 'Panturrilha na parede (Direito)', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Panturrilha na parede', level: 1 })).toBeVisible();
+  const drawing = page.getByRole('img', { name: 'Desenho: Panturrilha na parede, lado direito' });
+  await expect(drawing).toBeInViewport({ ratio: 1 });
+  expect((await drawing.boundingBox()).height).toBeGreaterThan(200);
+  await expect(page.getByRole('timer')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('[aria-label="Pausar"]')).toBeInViewport({ ratio: 1 });
 });

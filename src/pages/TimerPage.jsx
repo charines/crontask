@@ -25,7 +25,8 @@ export default function TimerPage({ steps, reading, onTogglePause, onClose, onSk
   const nextStep = steps[currentIndex + 1] ?? null;
   const isBreak = currentStep.isBreak || isPreparation;
 
-  const drawing = drawingOf(currentStep);
+  // No descanso, a pessoa já se posiciona para a próxima etapa.
+  const drawing = drawingOf(isBreak ? nextStep : currentStep);
 
   // Com duração quebrada, os segundos arredondados podem passar da duração.
   const progress = Math.min(100, (timeLeft / currentStep.durationSeconds) * 100);
@@ -77,7 +78,7 @@ export default function TimerPage({ steps, reading, onTogglePause, onClose, onSk
       </div>
 
       {/* Timer Area */}
-      {drawing ? <DrawnStep drawing={drawing} time={time} progress={progress} /> : (
+      {drawing ? <DrawnStep drawing={drawing} isNext={isBreak} time={time} progress={progress} /> : (
       <main className="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col items-center px-6 z-10 w-full">
         <div className="relative inline-flex items-center justify-center mt-auto mb-6 short:mb-2 shrink-0">
           {/* Progress Circle */}
