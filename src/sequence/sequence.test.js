@@ -98,4 +98,13 @@ describe('ler a sequência salva', () => {
     expect(steps).toMatchObject([{ name: 'A', durationSeconds: 5 }])
     expect(errors).toEqual(['Etapa 2: falta a duração'])
   })
+
+  test.each([
+    ['{x', ['A sequência salva estava ilegível']],
+    ['{"a":1}', ['A sequência salva estava ilegível']],
+    ['[]', []],
+    [null, []],
+  ])('com %j salvo, começa vazia', (text, errors) => {
+    expect(readSavedSteps(text)).toEqual({ steps: [], errors })
+  })
 })
