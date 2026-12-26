@@ -1,11 +1,13 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 
 import LandingPage from './pages/LandingPage';
 import ConfigPage from './pages/ConfigPage';
 import TimerPage from './pages/TimerPage';
+import { pause, read, resume, skip, start } from './session/session';
 
 const STORAGE_KEY = 'crontask_activities';
+const TICK_MS = 200;
 
 export default function App() {
   const [view, setView] = useState('landing'); // 'landing', 'config' or 'timer'
@@ -13,10 +15,13 @@ export default function App() {
     const saved = localStorage.getItem(STORAGE_KEY);
     return saved ? JSON.parse(saved) : [];
   });
-  const [currentActivityIndex, setCurrentActivityIndex] = useState(-1);
-  const [timeLeft, setTimeLeft] = useState(5);
-  const [isActive, setIsActive] = useState(false);
-  const [isPreStart, setIsPreStart] = useState(true);
+  const [session, setSession] = useState(null);
+  // Hora da última leitura. O tique só a atualiza; quem conta o tempo é a sessão.
+  const [now, setNow] = useState(() => Date.now());
+
+  const reading = session && read(session, now);
+  const isCompleted = reading?.phase === 'completed';
+  const isRunning = reading !== null && !isCompleted && !reading.isPaused;
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(activities));
@@ -104,13 +109,20 @@ export default function App() {
     }
   };
 
+  const updateSession = (change) => {
+    const clickedAt = Date.now();
+    setSession(current => change(current, clickedAt));
+    setNow(clickedAt);
+  };
+
   const startSequence = () => {
     if (activities.length === 0) return;
+    updateSession((_, at) => start(activities, at));
     setView('timer');
-    setCurrentActivityIndex(-1);
-    setTimeLeft(5);
-    setIsActive(true);
-    setIsPreStart(true);
+  };
+
+  const togglePause = () => {
+    updateSession((current, at) => (read(current, at).isPaused ? resume(current, at) : pause(current, at)));
   };
 
   const goToConfig = () => {
@@ -122,37 +134,30 @@ export default function App() {
   };
 
   const quitTimer = () => {
-    setIsActive(false);
+    setSession(null);
     setView('config');
   };
 
-  const nextActivity = useCallback(() => {
-    if (currentActivityIndex < activities.length - 1) {
-      const nextIdx = currentActivityIndex + 1;
-      setCurrentActivityIndex(nextIdx);
-      setTimeLeft(activities[nextIdx].durationSeconds);
-      setIsPreStart(false);
-    } else {
-      setIsActive(false);
-      alert("Sequência concluída!");
-      setView('config');
-    }
-  }, [currentActivityIndex, activities]);
+  useEffect(() => {
+    if (!isRunning) return;
+    const refresh = () => setNow(Date.now());
+    const interval = setInterval(refresh, TICK_MS);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [isRunning]);
 
   useEffect(() => {
-    let interval = null;
-    if (isActive && timeLeft > 0) {
-      interval = setInterval(() => {
-        setTimeLeft((prev) => prev - 1);
-      }, 1000);
-    } else if (isActive && timeLeft === 0) {
-      const timer = setTimeout(() => {
-        nextActivity();
-      }, 0);
-      return () => clearTimeout(timer);
-    }
-    return () => clearInterval(interval);
-  }, [isActive, timeLeft, nextActivity]);
+    if (!isCompleted) return;
+    const timer = setTimeout(() => {
+      alert("Sequência concluída!");
+      setSession(null);
+      setView('config');
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [isCompleted]);
 
   return (
     <div className="bg-[#0a0f0d] min-h-screen text-white font-display flex flex-col items-center selection:bg-primary selection:text-background-dark">
@@ -180,14 +185,11 @@ export default function App() {
           ) : (
             <TimerPage
               key="timer"
-              activities={activities}
-              currentIndex={currentActivityIndex}
-              timeLeft={timeLeft}
-              isActive={isActive}
-              setIsActive={setIsActive}
-              isPreStart={isPreStart}
+              steps={session.steps}
+              reading={reading}
+              onTogglePause={togglePause}
               onClose={quitTimer}
-              onSkip={() => nextActivity()}
+              onSkip={() => updateSession(skip)}
             />
           )}
         </AnimatePresence>

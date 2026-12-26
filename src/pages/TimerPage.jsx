@@ -10,17 +10,22 @@ import {
   Coffee
 } from 'lucide-react';
 
-export default function TimerPage({ activities, currentIndex, timeLeft, isActive, setIsActive, isPreStart, onClose, onSkip }) {
-  const currentActivity = currentIndex === -1 ? { name: "Prepare-se!", durationSeconds: 5 } : activities[currentIndex];
-  const nextActivity = currentIndex < activities.length - 1 ? activities[currentIndex + 1] : null;
-  const isBreak = currentActivity.isBreak || currentIndex === -1;
+const PREPARATION = { name: "Prepare-se!", durationSeconds: 5 };
 
-  const totalSecondsForCircle = isPreStart ? 5 : currentActivity.durationSeconds;
-  const progress = (timeLeft / totalSecondsForCircle) * 100;
+export default function TimerPage({ steps, reading, onTogglePause, onClose, onSkip }) {
+  const isPreparation = reading.phase === 'preparation';
+  const currentIndex = isPreparation ? -1 : reading.stepIndex ?? steps.length - 1;
+  const timeLeft = reading.secondsLeft;
+
+  const currentStep = isPreparation ? PREPARATION : steps[currentIndex];
+  const nextStep = steps[currentIndex + 1] ?? null;
+  const isBreak = currentStep.isBreak || isPreparation;
+
+  // Com duração quebrada, os segundos arredondados podem passar da duração.
+  const progress = Math.min(100, (timeLeft / currentStep.durationSeconds) * 100);
   const isLastSeconds = timeLeft <= 5 && timeLeft > 0;
 
   const formatTime = (seconds) => {
-    if (isPreStart) return seconds;
     const mins = Math.floor(seconds / 60);
     const secs = Math.round(seconds % 60);
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
@@ -32,7 +37,8 @@ export default function TimerPage({ activities, currentIndex, timeLeft, isActive
     return circumference - (progress / 100) * circumference;
   };
 
-  const totalTimeLeft = activities.slice(Math.max(0, currentIndex)).reduce((acc, c) => acc + c.durationSeconds, 0) - (currentIndex === -1 ? 0 : (totalSecondsForCircle - timeLeft));
+  const stepsAhead = steps.slice(currentIndex + 1);
+  const sessionTimeLeft = stepsAhead.reduce((acc, step) => acc + step.durationSeconds, 0) + (isPreparation ? 0 : timeLeft);
 
   return (
     <motion.div
@@ -50,7 +56,7 @@ export default function TimerPage({ activities, currentIndex, timeLeft, isActive
           <X size={24} />
         </button>
         <h2 className="text-white text-lg font-bold leading-tight tracking-tight flex-1 text-center pr-12">
-          {currentIndex === -1 ? 'Sessão Iniciando' : `${currentIndex + 1} de ${activities.length}`}
+          {isPreparation ? 'Sessão Iniciando' : `${currentIndex + 1} de ${steps.length}`}
         </h2>
       </div>
 
@@ -88,7 +94,7 @@ export default function TimerPage({ activities, currentIndex, timeLeft, isActive
               {timeLeft < 60 ? timeLeft : formatTime(timeLeft)}
             </motion.h1>
             <span className={`font-bold tracking-[0.2em] text-[10px] uppercase mt-2 opacity-80 ${isBreak ? 'text-amber-500' : 'text-primary'}`}>
-              {isPreStart ? 'Segundos para começar' : 'Tempo Restante'}
+              {isPreparation ? 'Segundos para começar' : 'Tempo Restante'}
             </span>
           </div>
         </div>
@@ -98,19 +104,19 @@ export default function TimerPage({ activities, currentIndex, timeLeft, isActive
           <h4 className={`${isBreak ? 'text-amber-500/60' : 'text-primary/60'} text-[10px] font-black leading-normal tracking-[0.3em] uppercase mb-1`}>
             {isBreak ? 'MANTENHA O FOCO' : 'PROCESSO ATUAL'}
           </h4>
-          <h1 className="text-white text-3xl font-extrabold leading-tight tracking-tight break-words">{currentActivity.name}</h1>
+          <h1 className="text-white text-3xl font-extrabold leading-tight tracking-tight break-words">{currentStep.name}</h1>
         </div>
 
         {/* Stats */}
         <div className="flex gap-4 mt-8 w-full px-4">
           <div className="flex flex-1 flex-col items-center p-4 rounded-2xl bg-white/5 border border-white/10">
             <span className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-1">Etapa</span>
-            <p className="text-white text-xl font-bold">{currentIndex === -1 ? 0 : currentIndex + 1} / {activities.length}</p>
+            <p className="text-white text-xl font-bold">{isPreparation ? 0 : currentIndex + 1} / {steps.length}</p>
           </div>
           <div className="flex flex-1 flex-col items-center p-4 rounded-2xl bg-white/5 border border-white/10">
             <span className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-1">Segundos Restantes</span>
             <p className="text-white text-xl font-bold">
-              {Math.max(0, Math.ceil(totalTimeLeft))}
+              {Math.ceil(sessionTimeLeft)}
             </p>
           </div>
         </div>
@@ -120,9 +126,9 @@ export default function TimerPage({ activities, currentIndex, timeLeft, isActive
       <footer className="p-6 pb-12 z-10 w-full mt-auto">
         <div className="max-w-xs mx-auto mb-8">
           <AnimatePresence mode="wait">
-            {nextActivity ? (
+            {nextStep ? (
               <motion.div
-                key={nextActivity.id}
+                key={nextStep.id}
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: -20, opacity: 0 }}
@@ -134,13 +140,13 @@ export default function TimerPage({ activities, currentIndex, timeLeft, isActive
                 </div>
                 <div className="flex items-center gap-4">
                   <div className={`size-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                    nextActivity.isBreak ? 'bg-amber-500/10 text-amber-500' : 'bg-primary/10 text-primary'
+                    nextStep.isBreak ? 'bg-amber-500/10 text-amber-500' : 'bg-primary/10 text-primary'
                   }`}>
-                    {nextActivity.isBreak ? <Coffee size={20} /> : <SkipForward size={20} />}
+                    {nextStep.isBreak ? <Coffee size={20} /> : <SkipForward size={20} />}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-white font-bold text-sm truncate">{nextActivity.name}</h3>
-                    <p className="text-slate-500 text-[10px]">{nextActivity.durationSeconds} segundos</p>
+                    <h3 className="text-white font-bold text-sm truncate">{nextStep.name}</h3>
+                    <p className="text-slate-500 text-[10px]">{nextStep.durationSeconds} segundos</p>
                   </div>
                   <button onClick={onSkip} className="text-slate-400 hover:text-white transition-colors">
                     <ChevronRight size={20} />
@@ -159,17 +165,19 @@ export default function TimerPage({ activities, currentIndex, timeLeft, isActive
             <SkipBack size={24} />
           </button>
           <button
-            onClick={() => setIsActive(!isActive)}
+            onClick={onTogglePause}
+            aria-label={reading.isPaused ? 'Retomar' : 'Pausar'}
             className={`size-20 rounded-full flex items-center justify-center text-[#102219] transition-all hover:scale-105 active:scale-95 ${
               isBreak 
                 ? 'bg-amber-500 shadow-[0_0_30px_rgba(245,158,11,0.3)]' 
                 : 'bg-primary shadow-[0_0_30px_rgba(17,212,115,0.3)]'
             }`}
           >
-            {isActive ? <Pause size={32} fill="currentColor" /> : <Play size={32} fill="currentColor" />}
+            {reading.isPaused ? <Play size={32} fill="currentColor" /> : <Pause size={32} fill="currentColor" />}
           </button>
           <button
             onClick={onSkip}
+            aria-label="Pular etapa"
             className="size-14 rounded-full border border-white/10 flex items-center justify-center text-slate-500 hover:bg-white/5 hover:text-white transition-all"
           >
             <SkipForward size={24} />
