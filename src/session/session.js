@@ -2,7 +2,7 @@ const PREPARATION_MS = 5000
 const PREPARATION = -1
 
 export function start(steps, now) {
-  return { steps, index: PREPARATION, startedAt: now, pausedAt: null }
+  return { steps: [...steps], index: PREPARATION, startedAt: now, pausedAt: null }
 }
 
 export function pause(session, now) {
