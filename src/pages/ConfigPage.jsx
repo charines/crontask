@@ -46,7 +46,7 @@ export default function ConfigPage({ sequenceName, onRename, activities, onAdd, 
   };
 
   const handleExport = () => {
-    downloadText('minha_sequencia.json', JSON.stringify(activities, null, 2));
+    downloadText(`${sequenceName}.json`, JSON.stringify(activities, null, 2));
   };
 
   const totalTime = Math.round(activities.reduce((acc, curr) => acc + curr.durationSeconds, 0));

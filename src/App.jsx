@@ -12,14 +12,15 @@ import { downloadText } from './download';
 import {
   addSequence,
   DEFAULT_NAME,
+  exportLibrary,
+  importSequences,
   markUsed,
-  nameFromFile,
   readLibrary,
   removeSequence,
   renameSequence,
   updateSteps
 } from './library/library';
-import { changeStep, createSteps, importSteps } from './sequence/sequence';
+import { changeStep, createSteps } from './sequence/sequence';
 import { back, pause, read, resume, skip, start } from './session/session';
 import { readSetting } from './settings';
 import { enableSound, playSound } from './sound';
@@ -117,13 +118,14 @@ export default function App() {
   };
 
   const importFile = (text, fileName) => {
-    const { steps, errors } = importSteps(text);
+    const { sequences, errors } = importSequences(text, fileName);
     if (errors.length > 0) {
       setNotice({ title: 'Arquivo não importado', lines: errors });
       return;
     }
     setNotice(null);
-    setLibrary(current => addSequence(current, { name: nameFromFile(fileName), steps }));
+    // Cada uma entra no topo: de trás para a frente, mantém a ordem do arquivo.
+    setLibrary(current => sequences.reduceRight(addSequence, current));
   };
 
   const deleteActivity = (id) => {
@@ -244,6 +246,7 @@ export default function App() {
                 {notice && <Notice {...notice} onClose={() => setNotice(null)} />}
               </>}
               onImport={importFile}
+              onExportAll={() => downloadText('minhas_sequencias.json', exportLibrary(library))}
               onStart={startSequence}
               onEdit={editSequence}
               onDelete={deleteSequence}

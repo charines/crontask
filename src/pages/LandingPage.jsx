@@ -1,10 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Clock, Plus, Sparkles } from 'lucide-react';
+import { Clock, Download, Plus, Sparkles } from 'lucide-react';
 import ImportButton from '../components/ImportButton';
 import SequenceCard from '../components/SequenceCard';
 
-export default function LandingPage({ library, notices, onStart, onEdit, onDelete, onCreate, onSuggestions, onImport }) {
+export default function LandingPage({ library, notices, onStart, onEdit, onDelete, onCreate, onSuggestions, onImport, onExportAll }) {
   const hasSequences = library.length > 0;
 
   return (
@@ -51,6 +51,14 @@ export default function LandingPage({ library, notices, onStart, onEdit, onDelet
               />
             ))}
           </ul>
+          <p className="mt-5 text-sm text-center text-slate-400">Suas sequências ficam só neste aparelho.</p>
+          <button
+            onClick={onExportAll}
+            className="w-full min-h-11 flex items-center justify-center gap-2 text-sm font-semibold text-slate-300 hover:text-white transition-colors"
+          >
+            <Download size={18} />
+            Salvar todas em arquivo
+          </button>
         </section>
       )}
 
