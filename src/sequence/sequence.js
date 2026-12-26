@@ -1,4 +1,6 @@
 export const MAX_NAME_LENGTH = 180
+// "Ambos os lados" acrescenta isto a um nome que já pode ter o tamanho máximo.
+const SIDE_SUFFIX = / \((Direito|Esquerdo)\)$/
 const MAX_ERRORS_SHOWN = 3
 
 export function importSteps(text) {
@@ -47,7 +49,7 @@ function problemsWith(item) {
 
 function nameProblem(name) {
   if (typeof name !== 'string' || name.trim() === '') return 'falta o nome'
-  if (name.trim().length > MAX_NAME_LENGTH) return `o nome passa de ${MAX_NAME_LENGTH} caracteres`
+  if (name.trim().replace(SIDE_SUFFIX, '').length > MAX_NAME_LENGTH) return `o nome passa de ${MAX_NAME_LENGTH} caracteres`
   return null
 }
 
