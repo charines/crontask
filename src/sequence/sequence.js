@@ -1,4 +1,5 @@
 export const MAX_NAME_LENGTH = 180
+const MAX_ERRORS_SHOWN = 3
 
 export function importSteps(text) {
   const items = parse(text)
@@ -10,7 +11,13 @@ export function importSteps(text) {
     const problems = problemsWith(item)
     return problems.length > 0 ? [`Etapa ${index + 1}: ${problems.join(' e ')}`] : []
   })
-  return { steps: errors.length > 0 ? [] : items.map(toStep), errors }
+  return { steps: errors.length > 0 ? [] : items.map(toStep), errors: summarize(errors) }
+}
+
+function summarize(errors) {
+  const hidden = errors.length - MAX_ERRORS_SHOWN
+  if (hidden <= 0) return errors
+  return [...errors.slice(0, MAX_ERRORS_SHOWN), `E mais ${hidden} ${hidden === 1 ? 'etapa' : 'etapas'} com erro`]
 }
 
 function rejected(error) {
