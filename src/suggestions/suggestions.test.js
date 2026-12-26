@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { totalSeconds } from '../format'
+import { readSavedSteps } from '../sequence/sequence'
 import { stepsOf, SUGGESTIONS } from './suggestions'
 
 const suggestion = (name) => SUGGESTIONS.find((item) => item.name === name)
@@ -44,5 +45,13 @@ describe('sugestões', () => {
       'Inclinação lateral (Esquerdo)',
       'Cobra',
     ])
+  })
+
+  test('cada atividade guarda o número do alongamento, para receber o desenho depois', () => {
+    const steps = stepsOf(suggestion('Tronco'), 10)
+
+    expect(steps.map((step) => step.stretch)).toEqual([5, undefined, 5, undefined, 29])
+    expect(readSavedSteps(JSON.stringify(steps)).steps.map((step) => step.stretch)).toEqual([5, undefined, 5, undefined, 29])
+    expect(readSavedSteps('[{"name":"A","durationSeconds":5,"stretch":"x"}]').steps[0]).not.toHaveProperty('stretch')
   })
 })
