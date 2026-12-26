@@ -14,7 +14,7 @@ const PREPARATION = { name: "Prepare-se!", durationSeconds: 5 };
 
 export default function TimerPage({ steps, reading, onTogglePause, onClose, onSkip, onStepBack }) {
   const isPreparation = reading.phase === 'preparation';
-  const currentIndex = isPreparation ? -1 : reading.stepIndex ?? steps.length - 1;
+  const currentIndex = isPreparation ? -1 : reading.stepIndex;
   const timeLeft = reading.secondsLeft;
 
   const currentStep = isPreparation ? PREPARATION : steps[currentIndex];

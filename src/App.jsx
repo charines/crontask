@@ -4,6 +4,7 @@ import { AnimatePresence } from 'framer-motion';
 import LandingPage from './pages/LandingPage';
 import ConfigPage from './pages/ConfigPage';
 import TimerPage from './pages/TimerPage';
+import CompletionPage from './pages/CompletionPage';
 import { back, pause, read, resume, skip, start } from './session/session';
 
 const STORAGE_KEY = 'crontask_activities';
@@ -152,16 +153,6 @@ export default function App() {
     };
   }, [isRunning]);
 
-  useEffect(() => {
-    if (!isCompleted) return;
-    const timer = setTimeout(() => {
-      alert("Sequência concluída!");
-      setSession(null);
-      setView('config');
-    }, 0);
-    return () => clearTimeout(timer);
-  }, [isCompleted]);
-
   return (
     <div className="bg-[#0a0f0d] min-h-screen text-white font-display flex flex-col items-center selection:bg-primary selection:text-background-dark">
       <div className="w-full max-w-md bg-background-dark shadow-2xl relative min-h-screen flex flex-col border-x border-white/5 mx-auto overflow-hidden">
@@ -184,6 +175,12 @@ export default function App() {
               onStart={startSequence}
               onBack={goToLanding}
               onImport={importActivities}
+            />
+          ) : isCompleted ? (
+            <CompletionPage
+              key="completion"
+              stepCount={session.steps.length}
+              onRepeat={startSequence}
             />
           ) : (
             <TimerPage
