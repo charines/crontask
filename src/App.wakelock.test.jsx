@@ -115,4 +115,16 @@ describe('tela acesa', () => {
 
     expect(device.isScreenKeptOn()).toBe(false)
   })
+
+  test('se o aparelho recusa, a sessão segue no tempo escolhido', async () => {
+    const device = fakeDevice(async () => { throw new DOMException('bateria fraca', 'NotAllowedError') })
+    await startSession()
+
+    await passSeconds(36)
+
+    expect(device.isScreenKeptOn()).toBe(false)
+    expect(screen.getByRole('heading', { name: 'Descanso', level: 1 })).toBeInTheDocument()
+    // 37 s de sessão: 5 de preparação + 30 da prancha, 2 dentro dos 10 de descanso.
+    expect(screen.getByRole('heading', { name: '8', level: 1 })).toBeInTheDocument()
+  })
 })
