@@ -9,9 +9,14 @@ const stepNames = () => screen.queryAllByRole('heading', { level: 4 }).map((head
 
 async function openConfig(savedSteps = []) {
   localStorage.setItem('crontask_activities', JSON.stringify(savedSteps))
-  render(<App />)
+  return openSavedConfig()
+}
+
+async function openSavedConfig() {
+  const app = render(<App />)
   await userEvent.click(screen.getByRole('button', { name: /Começar Agora|Configurar Nova/ }))
   await screen.findByRole('heading', { name: 'Configurar Sequência' })
+  return app
 }
 
 async function importFile(content) {
@@ -67,5 +72,19 @@ describe('sequência na tela', () => {
 
     await vi.waitFor(() => expect(stepNames()).toEqual(['Salto']))
     expect(confirm).not.toHaveBeenCalled()
+  })
+
+  test('com a sequência salva ilegível, abre com aviso e entrega a cópia', async () => {
+    let downloaded
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () {
+      downloaded = decodeURIComponent(this.href)
+    })
+    localStorage.setItem('crontask_activities', '[{"name":"Pran')
+    await openSavedConfig()
+    expect(screen.getByRole('alert')).toHaveTextContent('A sequência salva estava ilegível')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Baixar cópia' }))
+
+    expect(downloaded).toContain('[{"name":"Pran')
   })
 })
