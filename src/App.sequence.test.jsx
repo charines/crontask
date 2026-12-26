@@ -103,4 +103,14 @@ describe('sequência na tela', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(stepNames()).toEqual(['Prancha'])
   })
+
+  test.each(['{x', 'null', '"abc"', '""', '-4'])('preferências de descanso com %s voltam ao padrão', async (damaged) => {
+    localStorage.setItem('crontask_add_interval', damaged)
+    localStorage.setItem('crontask_interval_duration', damaged)
+
+    await openConfig()
+
+    expect(screen.getByPlaceholderText('5')).toHaveValue(5)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
 })
