@@ -36,6 +36,10 @@ _Avoid_: Sequência padrão, template
 Item do catálogo de sugestões, com número, tempo e lados. Na sequência, vira uma ou duas atividades.
 _Avoid_: Exercício
 
+**Página da sugestão**:
+O endereço público de uma sugestão, como `/alongamento/corrida`. Editar e treinar não têm endereço.
+_Avoid_: Landing, artigo
+
 **Desenho**:
 Figura original de um alongamento, espelhada no lado esquerdo. A atividade encontra o seu pelo número do alongamento.
 _Avoid_: Imagem, foto
