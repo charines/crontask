@@ -16,14 +16,23 @@ export function enableSound() {
   if (!AudioContext) return
   // Mistura os bipes com a música de outros apps (ADR 0002).
   if (navigator.audioSession) navigator.audioSession.type = 'transient'
-  context?.close()
-  context = new AudioContext()
-  context.resume()
+  context?.close().catch(() => {})
+  context = null
+  try {
+    context = new AudioContext()
+    resume()
+  } catch {
+    // Sem som, a sessão segue normalmente.
+  }
+}
+
+function resume() {
+  context?.resume().catch(() => {})
 }
 
 // O iPhone interrompe o som quando a página sai da tela.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') context?.resume()
+  if (document.visibilityState === 'visible') resume()
 })
 
 export function playSound(cue) {
