@@ -16,4 +16,14 @@ describe('importar uma sequência', () => {
       { name: 'Descanso', durationSeconds: 5, isBreak: true },
     ])
   })
+
+  test('diz qual etapa está errada e por quê', () => {
+    const { errors } = importing([
+      { name: 'Prancha', durationSeconds: 30 },
+      { name: '   ', durationSeconds: 10 },
+      { name: 'Salto' },
+    ])
+
+    expect(errors).toEqual(['Etapa 2: falta o nome', 'Etapa 3: falta a duração'])
+  })
 })
