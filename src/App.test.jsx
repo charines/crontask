@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 import App from './App'
 
 const SEQUENCE = [
@@ -25,11 +25,12 @@ async function startSession() {
 }
 
 describe('sessão na tela', () => {
-  beforeEach(() => {
+  // Um relógio só para o arquivo: recriá-lo a cada teste trava as animações.
+  beforeAll(() => {
     vi.useFakeTimers()
   })
 
-  afterEach(() => {
+  afterAll(() => {
     vi.useRealTimers()
   })
 
@@ -44,5 +45,20 @@ describe('sessão na tela', () => {
     // 42 s de sessão: 5 de preparação + 30 da prancha, 7 s dentro do agachamento.
     expect(currentStep()).toBe('2 de 2')
     expect(timeLeft()).toBe('13')
+  })
+
+  test('pausar congela o tempo na tela, e retomar continua de onde parou', async () => {
+    await startSession()
+    await press('Pular etapa')
+    await passSeconds(10)
+    await press('Pausar')
+    expect(timeLeft()).toBe('20')
+
+    await passSeconds(60)
+    expect(timeLeft()).toBe('20')
+
+    await press('Retomar')
+    await passSeconds(5)
+    expect(timeLeft()).toBe('15')
   })
 })
