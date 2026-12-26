@@ -9,6 +9,10 @@ export function pause(session, now) {
   return { ...session, pausedAt: now }
 }
 
+export function resume(session, now) {
+  return { ...session, startedAt: session.startedAt + (now - session.pausedAt), pausedAt: null }
+}
+
 export function read(session, now) {
   const { steps, index, startedAt, pausedAt } = settle(session, now)
   const isPaused = pausedAt !== null
