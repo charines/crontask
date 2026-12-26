@@ -21,6 +21,11 @@ export function enableSound() {
   context.resume()
 }
 
+// O iPhone interrompe o som quando a página sai da tela.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') context?.resume()
+})
+
 export function playSound(cue) {
   if (!context) return
   for (const [frequency, offset, duration] of NOTES[cue]) {
