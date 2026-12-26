@@ -1,0 +1,37 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, test, vi } from 'vitest'
+import App from './App'
+
+const PRANCHA = { id: 'a', name: 'Prancha', durationSeconds: 30 }
+
+const stepNames = () => screen.queryAllByRole('heading', { level: 4 }).map((heading) => heading.textContent)
+
+async function openConfig(savedSteps = []) {
+  localStorage.setItem('crontask_activities', JSON.stringify(savedSteps))
+  render(<App />)
+  await userEvent.click(screen.getByRole('button', { name: /Começar Agora|Configurar Nova/ }))
+  await screen.findByRole('heading', { name: 'Configurar Sequência' })
+}
+
+async function importFile(content) {
+  const file = new File([content], 'sequencia.json', { type: 'application/json' })
+  await userEvent.upload(screen.getByLabelText('Importar Sequência'), file)
+}
+
+describe('sequência na tela', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  test('um arquivo inválido é recusado com aviso, e a sequência fica intacta', async () => {
+    await openConfig([PRANCHA])
+
+    await importFile('[{"name":"Salto","durationSeconds":5},{"name":"Corrida"}]')
+
+    const notice = await screen.findByRole('alert')
+    expect(notice).toHaveTextContent('Arquivo não importado')
+    expect(notice).toHaveTextContent('Etapa 2: falta a duração')
+    expect(stepNames()).toEqual(['Prancha'])
+  })
+})
