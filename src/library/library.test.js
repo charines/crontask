@@ -62,4 +62,30 @@ describe('ler o que está salvo', () => {
 
     expect(library).toMatchObject([{ id: 'x', name: 'Corrida', steps: [{ name: 'Salto', durationSeconds: 10 }] }])
   })
+
+  test('com partes estragadas, ficam as etapas boas e os erros dizem onde', () => {
+    const { library, errors } = readLibrary(
+      JSON.stringify([
+        { id: '1', name: 'Corrida', steps: [PRANCHA, { name: 'Salto' }] },
+        { id: '1', name: '', steps: [SALTO] },
+        { id: '3', name: 'Natação', steps: 'x' },
+        null,
+        { id: '5', name: 'Vazia', steps: [] },
+      ]),
+      null,
+    )
+
+    expect(names(library)).toEqual(['Corrida', 'Minha sequência'])
+    expect(library[0].steps).toMatchObject([{ name: 'Prancha' }])
+    expect(library[0].id).not.toBe(library[1].id)
+    expect(errors).toEqual([
+      'Corrida, etapa 2: falta a duração',
+      'Natação: a lista de etapas estava ilegível',
+      'Minha sequência: a lista de etapas estava ilegível',
+    ])
+  })
+
+  test.each(['{x', '{"a":1}', 'null'])('com a lista salva como %s, começa vazia e avisa', (saved) => {
+    expect(readLibrary(saved, null)).toEqual({ library: [], errors: ['As sequências salvas estavam ilegíveis'] })
+  })
 })
