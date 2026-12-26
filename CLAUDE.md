@@ -46,7 +46,8 @@ Charles.
 - `src/suggestions/suggestions.js` — catálogo de alongamentos e sugestões. Puro.
 - `src/site/pages.js` — as páginas públicas: endereço, título, descrição e imagem.
   Puro. `src/site/site.jsx` gera o HTML de cada uma no build (`scripts/prerender.mjs`,
-  ver ADR 0003), com `sitemap.xml`, `robots.txt` e `404.html`. Não ler `window` nem
+  ver ADR 0003), com `sitemap.xml`, `robots.txt` e `404.html`;
+  `src/site/structuredData.js` traz os dados estruturados (só fatos comprováveis). Não ler `window` nem
   `localStorage` ao renderizar `LandingPage`, `Suggestion*Page` e `AboutPage`.
 - `scripts/share-images.mjs` — rodar à mão quando um desenho ou título mudar.
 - `src/drawings/` — `poses.js` tem os 30 desenhos, em dados, pelo número do

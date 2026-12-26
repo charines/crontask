@@ -1,5 +1,7 @@
 import { SUGGESTIONS } from '../suggestions/suggestions'
 
+export const ORIGIN = 'https://crontask.6essh.com.br'
+
 const GENERAL_IMAGE = '/compartilhar/crontask.png'
 
 const HOME = {
@@ -48,12 +50,12 @@ export function pathOf(suggestion) {
 }
 
 function suggestionPage(suggestion) {
-  const { kind, headline, description, numbers } = suggestion
+  const { kind, headline, searchTitle = headline, description, numbers } = suggestion
   return {
     path: pathOf(suggestion),
     view: 'suggestion',
     suggestion,
-    title: kind === 'workout' ? `${headline}: ${numbers.length} posições com timer` : `${headline} com timer`,
+    title: kind === 'workout' ? `${searchTitle}: ${numbers.length} posições com timer` : `${searchTitle} com timer`,
     description,
     image: `/compartilhar/${slugOf(suggestion.name)}.png`,
   }

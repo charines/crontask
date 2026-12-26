@@ -4,6 +4,10 @@ import { Clock, Download, Plus, Sparkles } from 'lucide-react';
 import ImportButton from '../components/ImportButton';
 import PageLink from '../components/PageLink';
 import SequenceCard from '../components/SequenceCard';
+import { pathOf } from '../site/pages';
+import { SUGGESTIONS } from '../suggestions/suggestions';
+
+const WORKOUTS = SUGGESTIONS.filter(({ kind }) => kind === 'workout');
 
 export default function LandingPage({ library, notices, onStart, onEdit, onDelete, onCreate, onNavigate, onImport, onExportAll }) {
   const hasSequences = library.length > 0;
@@ -21,7 +25,7 @@ export default function LandingPage({ library, notices, onStart, onEdit, onDelet
 
       <div className="relative z-10">{notices}</div>
 
-      <header className={`z-10 flex flex-col items-center text-center px-8 ${hasSequences ? 'pt-10 pb-8' : 'flex-1 justify-center'}`}>
+      <header className={`z-10 flex flex-col items-center text-center px-8 ${hasSequences ? 'pt-10 pb-8' : 'flex-1 justify-center pt-8'}`}>
         {!hasSequences && (
           <div className="mb-6 p-4 rounded-3xl bg-primary/10 border border-primary/20">
             <Clock size={48} className="text-primary" />
@@ -29,10 +33,17 @@ export default function LandingPage({ library, notices, onStart, onEdit, onDelet
         )}
         <h1 className={`${hasSequences ? 'text-4xl' : 'text-5xl'} font-black tracking-tighter text-white`}>
           Cron<span className="text-primary">Task</span>
+          {!hasSequences && (
+            <>
+              {' '}
+              <span className="mt-3 block text-xl font-bold tracking-tight first-letter:uppercase">timer de alongamento e treino</span>
+            </>
+          )}
         </h1>
         {!hasSequences && (
-          <p className="mt-4 text-lg text-slate-400 max-w-[280px] leading-relaxed">
-            Um cronômetro que conduz seu treino etapa por etapa.
+          <p className="mt-4 text-slate-300 max-w-xs leading-relaxed">
+            Um cronômetro que conduz seu treino etapa por etapa. Escolha um alongamento pronto ou monte a sua sequência. Grátis
+            e sem cadastro.
           </p>
         )}
       </header>
@@ -82,6 +93,23 @@ export default function LandingPage({ library, notices, onStart, onEdit, onDelet
           <span className="text-lg uppercase tracking-wider">Criar a minha</span>
         </button>
         <ImportButton onImport={onImport} />
+        {!hasSequences && (
+          <nav aria-labelledby="workouts-title" className="pt-2">
+            <h2 id="workouts-title" className="text-center text-sm font-bold text-white">Alongamento depois do treino</h2>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {WORKOUTS.map(suggestion => (
+                <PageLink
+                  key={suggestion.name}
+                  to={pathOf(suggestion)}
+                  onNavigate={onNavigate}
+                  className="min-h-11 flex items-center justify-center rounded-xl border border-white/10 bg-white/5 text-sm font-semibold text-slate-200 hover:border-primary/40 transition-colors"
+                >
+                  {suggestion.name}
+                </PageLink>
+              ))}
+            </div>
+          </nav>
+        )}
         <PageLink
           to="/sobre"
           onNavigate={onNavigate}

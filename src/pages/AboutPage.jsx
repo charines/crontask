@@ -21,7 +21,7 @@ export default function AboutPage({ onNavigate, onBack }) {
       exit={{ opacity: 0, x: -20 }}
       className="flex-1 min-h-0 flex flex-col bg-background-dark"
     >
-      <PageHeader title="Sobre o CronTask" backLabel="Voltar para o início" onBack={onBack} />
+      <PageHeader title="Sobre o CronTask" backTo="/" backLabel="Voltar para o início" onBack={onBack} />
 
       <div className="flex-1 overflow-y-auto no-scrollbar px-6 pt-6 pb-10">
         <p className="text-lg leading-relaxed text-white">

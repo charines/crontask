@@ -28,7 +28,7 @@ test('quem já usava o app encontra as sequências, no formato atual e no antigo
 
 test('abrir uma sugestão pelo endereço, usar e iniciar', async ({ page }) => {
   await openWith(page, {}, '/alongamento/corrida');
-  await expect(page).toHaveTitle('Alongamento para corrida: 5 posições com timer');
+  await expect(page).toHaveTitle('Alongamento depois da corrida: 5 posições com timer');
   await page.click('button:has-text("Usar esta sugestão")');
   await page.click('button:has-text("Iniciar Sequência")');
   await page.click('[aria-label="Pular etapa"]');
@@ -43,9 +43,9 @@ test('o voltar do navegador percorre as telas de sugestões', async ({ page }) =
   await page.click('a:has-text("Tronco")');
   await expect(page.getByRole('heading', { name: 'Alongamento de tronco' })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Sugestões', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Alongamentos prontos', level: 1 })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'CronTask', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'CronTask timer de alongamento e treino', level: 1 })).toBeVisible();
 });
 
 test('endereço desconhecido mostra a página de erro', async ({ page }) => {
@@ -86,4 +86,15 @@ test('com o zoom liberado, tocar em um campo ou botão não amplia a tela sozinh
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
   const back = page.getByRole('button', { name: 'Voltar para a lista' });
   expect(await back.evaluate((button) => getComputedStyle(button).touchAction)).toBe('manipulation');
+});
+
+test('no celular estreito, nada da sugestão passa da borda', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const path of ['/alongamento/corrida', '/alongamento/ombros-costas-e-bracos']) {
+    await openWith(page, {}, path);
+    const outside = page.locator('ol li *').evaluateAll(
+      (items) => items.filter((item) => item.getBoundingClientRect().right > window.innerWidth).map((item) => item.textContent)
+    );
+    expect(await outside, path).toEqual([]);
+  }
 });
