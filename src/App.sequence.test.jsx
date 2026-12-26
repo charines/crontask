@@ -45,4 +45,17 @@ describe('sequência na tela', () => {
     await vi.waitFor(() => expect(stepNames()).toEqual(['Salto']))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
+
+  test('importar por cima de uma sequência pede confirmação, e cancelar não muda nada', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    await openConfig([PRANCHA])
+
+    await importFile('[{"name":"Salto","durationSeconds":5}]')
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalledWith('Substituir a sequência atual?'))
+    expect(stepNames()).toEqual(['Prancha'])
+
+    confirm.mockReturnValue(true)
+    await importFile('[{"name":"Salto","durationSeconds":5}]')
+    await vi.waitFor(() => expect(stepNames()).toContain('Salto'))
+  })
 })
