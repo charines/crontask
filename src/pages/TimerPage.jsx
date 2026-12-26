@@ -103,7 +103,7 @@ export default function TimerPage({ steps, reading, onTogglePause, onClose, onSk
         {/* Activity Details */}
         <div className="mt-4 text-center w-full px-6">
           <h4 className={`${isBreak ? 'text-amber-500/60' : 'text-primary/60'} text-[10px] font-black leading-normal tracking-[0.3em] uppercase mb-1`}>
-            {isBreak ? 'MANTENHA O FOCO' : 'PROCESSO ATUAL'}
+            {isBreak ? 'MANTENHA O FOCO' : 'ATIVIDADE ATUAL'}
           </h4>
           <h1 className="text-white text-3xl font-extrabold leading-tight tracking-tight break-words">{currentStep.name}</h1>
         </div>

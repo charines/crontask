@@ -6,12 +6,12 @@ Uma aplicação web moderna e minimalista para gerenciar sequências de atividad
 
 ## ✨ Funcionalidades Principais
 
-- 📝 **Lista de Tarefas Customizada**: Adicione etapas com descrições de até 180 caracteres.
+- 📝 **Sequência Personalizada**: Adicione etapas com descrições de até 180 caracteres.
 - ⏱️ **Cronômetro Inteligente**: Tempo definido em segundos para precisão total em treinos curtos e rotinas rápidas.
 - 🔄 **Fluxo de Execução Automatizado**:
   - Countdown de 5 segundos para preparação antes do início.
-  - Transição automática entre atividades.
-  - Tela de conclusão personalizada.
+  - Transição automática entre etapas, no tempo real mesmo com a tela bloqueada.
+  - Tela de conclusão, com opção de repetir.
 - 🚨 **Alertas Visuais**: A tela pulsa nos últimos 5 segundos de cada atividade para te alertar sem precisar olhar fixamente.
 - 🔮 **Previsão da Próxima Etapa**: Saiba o que vem a seguir através de um card informativo durante a sessão ativa.
 - 💾 **Persistência Local**: Suas configurações são salvas automaticamente no navegador (`localStorage`), funcionando totalmente offline após o primeiro carregamento.
@@ -58,7 +58,8 @@ npx playwright test
 
 ## 📖 Estrutura de Pastas
 
-- `/src/App.jsx`: Lógica central da aplicação (Timer Engine + Views).
+- `/src/App.jsx`: Estado da aplicação e troca de telas.
+- `/src/session/session.js`: Motor da sessão (contagem, pausar, pular, voltar).
 - `/src/index.css`: Sistema de design (Variáveis, Animações e Glassmorphism).
 - `/tests/`: Scripts de teste E2E.
 - `/design_backup/`: Propostas visuais originais.

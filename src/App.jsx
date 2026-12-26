@@ -105,7 +105,7 @@ export default function App() {
   };
 
   const clearAll = () => {
-    if (window.confirm('Limpar todas as tarefas?')) {
+    if (window.confirm('Limpar todas as etapas?')) {
       setActivities([]);
     }
   };

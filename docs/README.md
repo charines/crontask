@@ -7,7 +7,7 @@ com estética glassmorphism dark. O fluxo principal:
 
 1. **LandingPage** — apresentação inicial.
 2. **ConfigPage** — montagem da lista de atividades (nome, duração,
-   intervalo entre etapas, opção "ambos os lados" para gerar duas
+   descanso entre etapas, opção "ambos os lados" para gerar duas
    atividades espelhadas), com import/export da lista em JSON.
 3. **TimerPage** — execução da sequência: countdown de preparação,
    transição automática entre atividades, alerta visual nos últimos
