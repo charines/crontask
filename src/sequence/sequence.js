@@ -67,9 +67,15 @@ export function parse(text) {
   }
 }
 
-export function toStep({ name, durationSeconds, isBreak }) {
-  const step = { id: createId(), name: name.trim(), durationSeconds: toSeconds(durationSeconds) }
-  return isBreak === true ? { ...step, isBreak } : step
+// `stretch` é o número do alongamento no catálogo de sugestões, quando houver.
+export function toStep({ name, durationSeconds, isBreak, stretch }) {
+  return {
+    id: createId(),
+    name: name.trim(),
+    durationSeconds: toSeconds(durationSeconds),
+    ...(isBreak === true && { isBreak }),
+    ...(Number.isInteger(stretch) && { stretch }),
+  }
 }
 
 export function createId() {

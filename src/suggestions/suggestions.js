@@ -67,12 +67,12 @@ export function stepsOf(suggestion, restSeconds) {
   })
 }
 
-function sidesOf({ name, seconds, bothSides }) {
-  if (!bothSides) return [toStep({ name, durationSeconds: seconds })]
+function sidesOf({ number: stretch, name, seconds, bothSides }) {
+  if (!bothSides) return [toStep({ name, durationSeconds: seconds, stretch })]
   return [
-    toStep({ name: `${name} (Direito)`, durationSeconds: seconds }),
+    toStep({ name: `${name} (Direito)`, durationSeconds: seconds, stretch }),
     breakStep('Trocar de lado', SIDE_CHANGE_SECONDS),
-    toStep({ name: `${name} (Esquerdo)`, durationSeconds: seconds }),
+    toStep({ name: `${name} (Esquerdo)`, durationSeconds: seconds, stretch }),
   ]
 }
 
