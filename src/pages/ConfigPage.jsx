@@ -39,8 +39,9 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!name || !duration) return;
-    onAdd(name, duration, bothSides, addInterval, intervalDuration);
+    const added = onAdd({ name, duration, bothSides, addRest: addInterval, restDuration: intervalDuration });
+    if (!added) return;
+
     setName('');
     setDuration('');
     setBothSides(false);
@@ -123,7 +124,7 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
         </div>
 
         {/* Input Form */}
-        <form onSubmit={handleSubmit} className="space-y-4 py-4">
+        <form noValidate onSubmit={handleSubmit} className="space-y-4 py-4">
           <div className="flex flex-col gap-2">
             <label className="text-sm font-semibold text-slate-300">O que fazer (máx 180 car.)</label>
             <input

@@ -5,7 +5,7 @@ import LandingPage from './pages/LandingPage';
 import ConfigPage from './pages/ConfigPage';
 import TimerPage from './pages/TimerPage';
 import CompletionPage from './pages/CompletionPage';
-import { importSteps, readSavedSteps } from './sequence/sequence';
+import { createSteps, importSteps, readSavedSteps } from './sequence/sequence';
 import { back, pause, read, resume, skip, start } from './session/session';
 
 const STORAGE_KEY = 'crontask_activities';
@@ -51,54 +51,15 @@ export default function App() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(activities));
   }, [activities]);
 
-  const addActivity = (name, durationSeconds, bothSides = false, addInterval = false, intervalSeconds = 5) => {
-    const list = [];
-    const duration = parseFloat(durationSeconds);
-    const breakDuration = parseFloat(intervalSeconds);
-
-    if (bothSides) {
-      list.push({
-        id: `${Date.now()}-r`,
-        name: `${name} (Direito)`,
-        durationSeconds: duration
-      });
-      if (addInterval) {
-        list.push({
-          id: `${Date.now()}-ri`,
-          name: `Descanso`,
-          durationSeconds: breakDuration,
-          isBreak: true
-        });
-      }
-      list.push({
-        id: `${Date.now()}-l`,
-        name: `${name} (Esquerdo)`,
-        durationSeconds: duration
-      });
-      if (addInterval) {
-        list.push({
-          id: `${Date.now()}-li`,
-          name: `Descanso`,
-          durationSeconds: breakDuration,
-          isBreak: true
-        });
-      }
-    } else {
-      list.push({
-        id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-        name,
-        durationSeconds: duration
-      });
-      if (addInterval) {
-        list.push({
-          id: `${Date.now()}-i`,
-          name: `Descanso`,
-          durationSeconds: breakDuration,
-          isBreak: true
-        });
-      }
+  const addSteps = (form) => {
+    const { steps, errors } = createSteps(form);
+    if (errors.length > 0) {
+      setNotice({ title: 'Etapa não adicionada', lines: errors });
+      return false;
     }
-    setActivities(prev => [...prev, ...list]);
+    setNotice(null);
+    setActivities(prev => [...prev, ...steps]);
+    return true;
   };
 
   const importActivities = (text) => {
@@ -192,7 +153,7 @@ export default function App() {
             <ConfigPage
               key="config"
               activities={activities}
-              onAdd={addActivity}
+              onAdd={addSteps}
               onDelete={deleteActivity}
               onMove={moveActivity}
               onClear={clearAll}
