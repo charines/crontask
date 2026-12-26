@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import App from './App'
 
@@ -103,5 +103,30 @@ describe('avisos na tela', () => {
     for (let second = 0; second < 7; second++) await passSeconds(1)
 
     expect(screen.getByRole('heading', { name: 'Prancha', level: 1 })).toBeInTheDocument()
+  })
+
+  test('o botão desliga o som, e a escolha vale para a próxima abertura', async () => {
+    const speaker = fakeSpeaker()
+    await startSession()
+    await passSeconds(1)
+    await press('Desligar som')
+    for (let second = 0; second < 10; second++) await passSeconds(1)
+    expect(speaker.beeps).toEqual([])
+
+    cleanup()
+    await startSession()
+    await passSeconds(1)
+    await press('Ligar som')
+    for (let second = 0; second < 2; second++) await passSeconds(1)
+    expect(speaker.beeps.map(([, frequency]) => frequency)).toEqual([TICK, TICK])
+  })
+
+  test('com a preferência de som ilegível, começa ligado', async () => {
+    fakeSpeaker()
+    localStorage.setItem('crontask_sound', '{x')
+    await startSession()
+    await passSeconds(1)
+
+    expect(screen.getByRole('button', { name: 'Desligar som' })).toBeInTheDocument()
   })
 })
