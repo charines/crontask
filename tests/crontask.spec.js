@@ -51,12 +51,10 @@ test.describe('CronTask E2E Tests', () => {
     await expect(page.locator('text=Atividade 2')).toBeVisible();
 
     // 9. Wait for completion
-    // The sequence completion shows an alert in current implementation
-    // Adding listener before skip/timeout
-    page.on('dialog', dialog => dialog.accept());
-    await page.waitForTimeout(7000);
-    
-    // 10. Verify back to config screen
+    await expect(page.locator('text=Sequência concluída!')).toBeVisible({ timeout: 10000 });
+
+    // 10. Go back to config screen
+    await page.click('button:has-text("Voltar")');
     await expect(page.locator('text=Configurar Sequência')).toBeVisible();
   });
 
