@@ -61,4 +61,35 @@ describe('tela acesa', () => {
     expect(screen.getByRole('heading', { name: 'Descanso', level: 1 })).toBeInTheDocument()
     expect(device.isScreenKeptOn()).toBe(true)
   })
+
+  test('pode apagar ao pausar, e volta a ficar acesa ao retomar', async () => {
+    const device = fakeDevice()
+    await startSession()
+
+    await press('Pausar')
+    expect(device.isScreenKeptOn()).toBe(false)
+
+    await press('Retomar')
+    expect(device.isScreenKeptOn()).toBe(true)
+  })
+
+  test('pode apagar ao sair da sessão', async () => {
+    const device = fakeDevice()
+    await startSession()
+
+    await press('Sair da sessão')
+
+    expect(device.isScreenKeptOn()).toBe(false)
+  })
+
+  test('pode apagar na conclusão', async () => {
+    const device = fakeDevice()
+    await startSession()
+
+    await passSeconds(60)
+    await passSeconds(1)
+
+    expect(screen.getByRole('heading', { name: 'Sequência concluída!' })).toBeInTheDocument()
+    expect(device.isScreenKeptOn()).toBe(false)
+  })
 })
