@@ -1,4 +1,6 @@
-import { createId } from '../sequence/sequence'
+import { createId, readSavedSteps } from '../sequence/sequence'
+
+export const DEFAULT_NAME = 'Minha sequência'
 
 // A lista fica na ordem de uso: a primeira é a usada por último.
 
@@ -33,4 +35,11 @@ export function updateSteps(library, id, update) {
 
 function change(library, id, changes) {
   return library.map((sequence) => (sequence.id === id ? { ...sequence, ...changes(sequence) } : sequence))
+}
+
+// `saved` é a lista atual; `legacy`, a sequência única das versões anteriores.
+export function readLibrary(saved, legacy) {
+  if (saved !== null) return { library: JSON.parse(saved), errors: [] }
+  const { steps, errors } = readSavedSteps(legacy)
+  return { library: steps.length > 0 ? addSequence([], { name: DEFAULT_NAME, steps }) : [], errors }
 }
