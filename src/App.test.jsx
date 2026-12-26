@@ -61,4 +61,16 @@ describe('sessão na tela', () => {
     await passSeconds(5)
     expect(timeLeft()).toBe('15')
   })
+
+  test('o botão de voltar leva à etapa anterior', async () => {
+    await startSession()
+    await press('Pular etapa')
+    await press('Pular etapa')
+    expect(currentStep()).toBe('2 de 2')
+
+    await press('Voltar etapa')
+
+    expect(currentStep()).toBe('1 de 2')
+    expect(timeLeft()).toBe('30')
+  })
 })
