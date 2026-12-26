@@ -103,4 +103,16 @@ describe('tela acesa', () => {
 
     expect(device.isScreenKeptOn()).toBe(true)
   })
+
+  test('se o aparelho só atende depois da pausa, a tela pode apagar', async () => {
+    let answer
+    const device = fakeDevice(() => new Promise((resolve) => { answer = resolve }))
+    await startSession()
+    await press('Pausar')
+
+    answer()
+    await passSeconds(0)
+
+    expect(device.isScreenKeptOn()).toBe(false)
+  })
 })
