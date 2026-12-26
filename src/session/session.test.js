@@ -71,4 +71,11 @@ describe('sessão', () => {
     const inBreak = skip(inPreparation, at(10))
     expect(read(inBreak, at(10))).toMatchObject({ phase: 'step', stepIndex: 1, secondsLeft: 10 })
   })
+
+  test('pular depois de uma ausência parte da etapa em que a sessão está de verdade', () => {
+    // Aos 40 s a sessão está no descanso; pular leva ao agachamento.
+    const session = skip(start(SEQUENCE, T0), at(40))
+
+    expect(read(session, at(40))).toMatchObject({ phase: 'step', stepIndex: 2, secondsLeft: 20 })
+  })
 })
