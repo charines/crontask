@@ -60,4 +60,4 @@ GitHub Issues de `charines/crontask`, via `gh` (na nuvem, só REST). Ver `docs/a
 
 ### Domain docs
 
-Single-context: `GLOSSARY.md` + `docs/adr/` na raiz, criados quando surgir o primeiro termo ou decisão. Ver `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` + `docs/adr/` na raiz. Ver `docs/agents/domain.md`.
