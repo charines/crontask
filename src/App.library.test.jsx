@@ -108,4 +108,25 @@ describe('minhas sequências na tela', () => {
     expect(events.indexOf('grava crontask_sequences')).toBeGreaterThanOrEqual(0)
     expect(events.indexOf('grava crontask_sequences')).toBeLessThan(events.indexOf('remove crontask_activities'))
   })
+
+  test('tocar numa etapa permite mudar nome e duração', async () => {
+    openApp()
+    await press('Editar Natação')
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajustar Ombros' }))
+    const duration = screen.getByLabelText('Segundos da etapa')
+
+    await userEvent.clear(duration)
+    await press('Salvar etapa')
+    expect(screen.getByRole('alert')).toHaveTextContent('Etapa: falta a duração')
+
+    await userEvent.type(duration, '35')
+    await press('Salvar etapa')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByText('35 segundos')).toBeInTheDocument()
+
+    await press('Ajustar Costas')
+    await userEvent.type(screen.getByLabelText('Nome da etapa'), ' na barra')
+    await press('Cancelar')
+    expect(screen.getByRole('button', { name: 'Ajustar Costas' })).toBeInTheDocument()
+  })
 })
