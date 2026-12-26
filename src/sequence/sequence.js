@@ -9,11 +9,24 @@ export function importSteps(text) {
   if (!Array.isArray(items)) return rejected('O arquivo não tem uma lista de etapas')
   if (items.length === 0) return rejected('O arquivo não tem nenhuma etapa')
 
-  const errors = items.flatMap((item, index) => {
+  const { steps, errors } = checkSteps(items)
+  return { steps: errors.length > 0 ? [] : steps, errors }
+}
+
+export function readSavedSteps(text) {
+  return checkSteps(parse(text))
+}
+
+// Separa as etapas válidas dos erros; quem chama decide se aproveita as válidas.
+function checkSteps(items) {
+  const steps = []
+  const errors = []
+  items.forEach((item, index) => {
     const problems = problemsWith(item)
-    return problems.length > 0 ? [`Etapa ${index + 1}: ${problems.join(' e ')}`] : []
+    if (problems.length > 0) errors.push(`Etapa ${index + 1}: ${problems.join(' e ')}`)
+    else steps.push(toStep(item))
   })
-  return { steps: errors.length > 0 ? [] : items.map(toStep), errors: summarize(errors) }
+  return { steps, errors: summarize(errors) }
 }
 
 function summarize(errors) {
