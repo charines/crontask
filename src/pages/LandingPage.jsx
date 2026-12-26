@@ -2,9 +2,10 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Clock, Download, Plus, Sparkles } from 'lucide-react';
 import ImportButton from '../components/ImportButton';
+import PageLink from '../components/PageLink';
 import SequenceCard from '../components/SequenceCard';
 
-export default function LandingPage({ library, notices, onStart, onEdit, onDelete, onCreate, onSuggestions, onImport, onExportAll }) {
+export default function LandingPage({ library, notices, onStart, onEdit, onDelete, onCreate, onNavigate, onImport, onExportAll }) {
   const hasSequences = library.length > 0;
 
   return (
@@ -63,15 +64,16 @@ export default function LandingPage({ library, notices, onStart, onEdit, onDelet
       )}
 
       <div className="w-full space-y-4 z-10 px-4 pt-8 pb-10">
-        <button
-          onClick={onSuggestions}
+        <PageLink
+          to="/alongamento"
+          onNavigate={onNavigate}
           className={`w-full font-black py-5 rounded-2xl flex items-center justify-center gap-3 active:scale-[0.98] transition-all ${
             hasSequences ? 'bg-white/5 border border-white/10 text-white' : 'bg-primary text-background-dark'
           }`}
         >
           <Sparkles size={24} />
           <span className="text-lg uppercase tracking-wider">Sugestões</span>
-        </button>
+        </PageLink>
         <button
           onClick={onCreate}
           className="w-full bg-white/5 border border-white/10 text-white font-black py-5 rounded-2xl flex items-center justify-center gap-3 active:scale-[0.98] transition-all"
@@ -80,6 +82,13 @@ export default function LandingPage({ library, notices, onStart, onEdit, onDelet
           <span className="text-lg uppercase tracking-wider">Criar a minha</span>
         </button>
         <ImportButton onImport={onImport} />
+        <PageLink
+          to="/sobre"
+          onNavigate={onNavigate}
+          className="flex min-h-11 items-center justify-center text-sm font-semibold text-slate-400 hover:text-white transition-colors"
+        >
+          Sobre o CronTask
+        </PageLink>
       </div>
     </motion.div>
   );

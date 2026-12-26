@@ -29,10 +29,11 @@ Charles.
   usados diretamente no JSX via spread).
 - Testes rápidos com Vitest + Testing Library (jsdom), em
   `src/**/*.test.{js,jsx}`: `npm test`.
-- Testes E2E com Playwright (`tests/crontask.spec.js`): `npm run test:e2e`.
+- Testes E2E com Playwright (`tests/*.spec.js`): `npm run test:e2e`.
   O `playwright.config.js` usa o Chrome do sistema e **não tem
   `webServer`**; os specs assumem `http://localhost:5173` já rodando. O
-  `scripts/preflight.sh` sobe e derruba o servidor.
+  `scripts/preflight.sh` sobe e derruba o servidor, e roda tudo duas vezes: no
+  desenvolvimento e no site gerado.
 
 ## Arquitetura
 
@@ -43,6 +44,11 @@ Charles.
 - `src/library/library.js` — Minhas sequências: lista em ordem de uso, leitura
   dos dados salvos (inclusive do formato antigo) e arquivos. Pura.
 - `src/suggestions/suggestions.js` — catálogo de alongamentos e sugestões. Puro.
+- `src/site/pages.js` — as páginas públicas: endereço, título, descrição e imagem.
+  Puro. `src/site/site.jsx` gera o HTML de cada uma no build (`scripts/prerender.mjs`,
+  ver ADR 0003), com `sitemap.xml`, `robots.txt` e `404.html`. Não ler `window` nem
+  `localStorage` ao renderizar `LandingPage`, `Suggestion*Page` e `AboutPage`.
+- `scripts/share-images.mjs` — rodar à mão quando um desenho ou título mudar.
 - `src/drawings/` — `poses.js` tem os 30 desenhos, em dados, pelo número do
   alongamento; `drawings.js` decide o que o timer desenha em cada etapa. Puros.
   Quem pinta é `src/components/StretchDrawing.jsx`. Só desenhos originais.
@@ -54,7 +60,8 @@ Charles.
   conclusão), ligada à tela por `src/useSessionCues.js`. `src/sound.js` toca
   (ver ADR 0002) e `src/vibration.js` vibra.
 - `src/pages/` — views: `LandingPage` (Minhas sequências), `SuggestionsPage`,
-  `SuggestionPage`, `ConfigPage`, `TimerPage` e `CompletionPage`.
+  `SuggestionPage`, `AboutPage`, `NotFoundPage`, `ConfigPage`, `TimerPage` e
+  `CompletionPage`.
 - `public/treino_alongamento.json` — rotina padrão de alongamento,
   usada como import/export de exemplo.
 - `design_backup/` — propostas visuais originais (HTML/PNG), não faz

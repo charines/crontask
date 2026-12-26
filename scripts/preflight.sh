@@ -19,46 +19,52 @@ echo "Testes rápidos OK."
 # ─── TESTES (Playwright E2E) ────────────────────────────────────────────
 # O playwright.config.js não configura webServer — os specs
 # assumem http://localhost:5173 já rodando. Por isso o preflight sobe o
-# dev server, aguarda responder e sempre o derruba ao final (trap).
-echo
-echo "--- Testes E2E ---"
-
-DEV_PID=""
-cleanup() {
-  if [ -n "$DEV_PID" ] && kill -0 "$DEV_PID" 2>/dev/null; then
-    kill "$DEV_PID" 2>/dev/null || true
-    wait "$DEV_PID" 2>/dev/null || true
+# servidor, aguarda responder e sempre o derruba ao final (trap).
+SERVER_PID=""
+stop_server() {
+  if [ -n "$SERVER_PID" ] && kill -0 "$SERVER_PID" 2>/dev/null; then
+    kill "$SERVER_PID" 2>/dev/null || true
+    wait "$SERVER_PID" 2>/dev/null || true
   fi
+  SERVER_PID=""
 }
-trap cleanup EXIT
+trap stop_server EXIT
 
-# Um servidor esquecido na porta faria os testes rodarem contra ele.
-if curl -s -o /dev/null "http://localhost:5173"; then
-  echo "ERRO: a porta 5173 já está em uso. Encerre o servidor e rode de novo." >&2
-  exit 1
-fi
-
-# Vite direto, sem npm: assim DEV_PID é o próprio servidor e o trap o encerra.
-./node_modules/.bin/vite --port 5173 --strictPort > /tmp/crontask-dev-server.log 2>&1 &
-DEV_PID=$!
-
-echo "Aguardando dev server em http://localhost:5173 ..."
-for i in $(seq 1 30); do
+# run_e2e <argumentos do vite>: roda os E2E contra o servidor pedido.
+run_e2e() {
+  # Um servidor esquecido na porta faria os testes rodarem contra ele.
   if curl -s -o /dev/null "http://localhost:5173"; then
-    break
-  fi
-  if [ "$i" -eq 30 ]; then
-    echo "ERRO: dev server não respondeu a tempo. Log:" >&2
-    cat /tmp/crontask-dev-server.log >&2
+    echo "ERRO: a porta 5173 já está em uso. Encerre o servidor e rode de novo." >&2
     exit 1
   fi
-  sleep 1
-done
 
-if ! npx playwright test; then
-  echo "ERRO: testes falharam." >&2
-  exit 1
-fi
+  # Vite direto, sem npm: assim SERVER_PID é o próprio servidor e o trap o encerra.
+  ./node_modules/.bin/vite "$@" --port 5173 --strictPort > /tmp/crontask-server.log 2>&1 &
+  SERVER_PID=$!
+
+  echo "Aguardando o servidor em http://localhost:5173 ..."
+  for i in $(seq 1 30); do
+    if curl -s -o /dev/null "http://localhost:5173"; then
+      break
+    fi
+    if [ "$i" -eq 30 ]; then
+      echo "ERRO: o servidor não respondeu a tempo. Log:" >&2
+      cat /tmp/crontask-server.log >&2
+      exit 1
+    fi
+    sleep 1
+  done
+
+  if ! npx playwright test; then
+    echo "ERRO: testes falharam." >&2
+    exit 1
+  fi
+  stop_server
+}
+
+echo
+echo "--- Testes E2E (desenvolvimento) ---"
+run_e2e
 echo "Testes E2E OK."
 
 # ─── LINT ────────────────────────────────────────────────────────────────
@@ -78,6 +84,12 @@ if ! npm run build; then
   exit 1
 fi
 echo "Build OK."
+
+# ─── E2E no resultado do build, igual ao que vai para produção ───────────
+echo
+echo "--- Testes E2E (site gerado) ---"
+BUILT_SITE=1 run_e2e preview
+echo "Testes E2E no site gerado OK."
 
 # ─── Espelhamento ────────────────────────────────────────────────────────
 echo

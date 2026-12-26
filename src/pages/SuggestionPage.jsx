@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Copy } from 'lucide-react';
+import HealthNotice from '../components/HealthNotice';
 import PageHeader from '../components/PageHeader';
 import StretchDrawing from '../components/StretchDrawing';
 import { formatDuration, totalSeconds } from '../format';
@@ -17,15 +18,17 @@ export default function SuggestionPage({ suggestion, restSeconds, onChangeRest, 
       <PageHeader title={suggestion.name} backLabel="Voltar para as sugestões" onBack={onBack} />
 
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-6">
-        <p className="text-slate-300">Alongue até sentir uma leve tensão, sem dor.</p>
+        <h2 className="text-2xl font-extrabold tracking-tight text-white">{suggestion.headline}</h2>
+        <HealthNotice />
         <ol className="mt-5 divide-y divide-white/10 border-y border-white/10">
-          {stretchesOf(suggestion).map(({ number, name, seconds, bothSides }) => (
-            <li key={number} className="flex items-center gap-4 py-3">
-              <StretchDrawing stretch={number} label={name} className="w-20 shrink-0" />
-              <span className="flex-1 min-w-0 font-semibold text-white">{name}</span>
+          {stretchesOf(suggestion).map(({ number, name, seconds, bothSides, howTo }) => (
+            <li key={number} className="grid grid-cols-[5rem_1fr_auto] items-center gap-x-4 gap-y-2 py-4">
+              <StretchDrawing stretch={number} label={name} className="w-20" />
+              <span className="font-semibold text-white">{name}</span>
               <span className="text-sm text-slate-400 whitespace-nowrap">
                 {seconds} s{bothSides && ' de cada lado'}
               </span>
+              <p className="col-span-3 text-sm leading-relaxed text-slate-300">{howTo}</p>
             </li>
           ))}
         </ol>

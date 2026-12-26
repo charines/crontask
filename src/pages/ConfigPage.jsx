@@ -173,7 +173,7 @@ export default function ConfigPage({ sequenceName, onRename, activities, onAdd, 
                 <label className="text-[10px] font-bold uppercase tracking-wider text-primary/60">Segundos de descanso</label>
                 <div className="flex">
                   <input
-                    className="flex-1 rounded-l-lg border border-primary/20 bg-primary/5 text-white focus:border-primary focus:ring-1 focus:ring-primary h-10 px-4 border-r-0 outline-none placeholder:text-white/20 text-sm"
+                    className="flex-1 rounded-l-lg border border-primary/20 bg-primary/5 text-white focus:border-primary focus:ring-1 focus:ring-primary h-10 px-4 border-r-0 outline-none placeholder:text-white/20"
                     placeholder="5"
                     type="number"
                     step="1"
