@@ -1,4 +1,4 @@
-import { createId, readSavedSteps } from '../sequence/sequence'
+import { checkSteps, createId, parse, readSavedSteps, summarize } from '../sequence/sequence'
 
 export const DEFAULT_NAME = 'Minha sequência'
 
@@ -39,7 +39,30 @@ function change(library, id, changes) {
 
 // `saved` é a lista atual; `legacy`, a sequência única das versões anteriores.
 export function readLibrary(saved, legacy) {
-  if (saved !== null) return { library: JSON.parse(saved), errors: [] }
+  if (saved !== null) return readSequences(saved)
   const { steps, errors } = readSavedSteps(legacy)
   return { library: steps.length > 0 ? addSequence([], { name: DEFAULT_NAME, steps }) : [], errors }
+}
+
+function readSequences(saved) {
+  const items = parse(saved)
+  if (!Array.isArray(items)) return { library: [], errors: ['As sequências salvas estavam ilegíveis'] }
+
+  const library = []
+  const errors = []
+  const ids = new Set()
+  for (const item of items) {
+    const name = typeof item?.name === 'string' && item.name.trim() ? item.name.trim() : DEFAULT_NAME
+    if (!Array.isArray(item?.steps)) {
+      errors.push(`${name}: a lista de etapas estava ilegível`)
+      continue
+    }
+    const checked = checkSteps(item.steps, (number) => `${name}, etapa ${number}`)
+    errors.push(...checked.errors)
+    if (checked.steps.length === 0) continue
+    const id = typeof item.id === 'string' && !ids.has(item.id) ? item.id : createId()
+    ids.add(id)
+    library.push({ id, name, steps: checked.steps })
+  }
+  return { library, errors: summarize(errors) }
 }
