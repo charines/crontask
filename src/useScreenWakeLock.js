@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 
+// Mantém a tela acesa enquanto `isActive`. Sem suporte ou com recusa do
+// aparelho (bateria fraca, por exemplo), não faz nada.
 export function useScreenWakeLock(isActive) {
   useEffect(() => {
     if (!isActive || !navigator.wakeLock) return
@@ -8,8 +10,12 @@ export function useScreenWakeLock(isActive) {
 
     const keepOn = async () => {
       if (document.visibilityState !== 'visible') return
-      lock = await navigator.wakeLock.request('screen')
-      if (isDone) lock.release()
+      try {
+        lock = await navigator.wakeLock.request('screen')
+        if (isDone) lock.release()
+      } catch {
+        // A sessão segue normalmente, só que a tela pode apagar.
+      }
     }
 
     keepOn()
