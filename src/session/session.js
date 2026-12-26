@@ -22,7 +22,7 @@ export function skip(session, now) {
 
 export function back(session, now) {
   const { index, startedAt } = settle(session, now)
-  const goesToPrevious = now - startedAt <= BACK_THRESHOLD_MS
+  const goesToPrevious = index > 0 && now - startedAt <= BACK_THRESHOLD_MS
   return moveTo(session, goesToPrevious ? index - 1 : index, now)
 }
 
