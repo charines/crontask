@@ -43,6 +43,9 @@ Charles.
 - `src/library/library.js` — Minhas sequências: lista em ordem de uso, leitura
   dos dados salvos (inclusive do formato antigo) e arquivos. Pura.
 - `src/suggestions/suggestions.js` — catálogo de alongamentos e sugestões. Puro.
+- `src/drawings/` — `poses.js` tem os 30 desenhos, em dados, pelo número do
+  alongamento; `drawings.js` decide o que o timer desenha em cada etapa. Puros.
+  Quem pinta é `src/components/StretchDrawing.jsx`. Só desenhos originais.
 - `src/App.jsx` — estado da aplicação, relógio (`Date.now`) e alternância
   entre as views.
 - `src/useScreenWakeLock.js` — mantém a tela acesa com a sessão correndo;
