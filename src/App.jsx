@@ -22,7 +22,7 @@ import { createSteps, importSteps } from './sequence/sequence';
 import { back, pause, read, resume, skip, start } from './session/session';
 import { readSetting } from './settings';
 import { enableSound, playSound } from './sound';
-import { stepsOf } from './suggestions/suggestions';
+import { MAX_REST_SECONDS, stepsOf } from './suggestions/suggestions';
 import { useScreenWakeLock } from './useScreenWakeLock';
 import { useSessionCues } from './useSessionCues';
 import { vibrate } from './vibration';
@@ -32,7 +32,7 @@ const LIBRARY_KEY = 'crontask_sequences';
 const LEGACY_KEY = 'crontask_activities';
 const SOUND_KEY = 'crontask_sound';
 const DAMAGED_COPY_KEY = 'crontask_damaged_copy';
-const SUGGESTION_REST_SECONDS = 10;
+const SUGGESTION_REST_KEY = 'crontask_suggestion_rest';
 const TICK_MS = 200;
 
 function loadSaved() {
@@ -57,6 +57,9 @@ export default function App() {
   const [library, setLibrary] = useState(loaded.library);
   const [openId, setOpenId] = useState(null);
   const [suggestion, setSuggestion] = useState(null);
+  const [suggestionRest, setSuggestionRest] = useState(
+    () => readSetting(SUGGESTION_REST_KEY, 10, value => Number.isInteger(value) && value >= 0 && value <= MAX_REST_SECONDS)
+  );
   const [damagedCopy, setDamagedCopy] = useState(loaded.damagedCopy);
   const [isSoundOn, setIsSoundOn] = useState(() => readSetting(SOUND_KEY, true, value => typeof value === 'boolean'));
   const [notice, setNotice] = useState(null);
@@ -175,6 +178,11 @@ export default function App() {
     editSequence(changed[0].id);
   };
 
+  const changeSuggestionRest = (seconds) => {
+    localStorage.setItem(SUGGESTION_REST_KEY, JSON.stringify(seconds));
+    setSuggestionRest(seconds);
+  };
+
   const openSuggestion = (chosen) => {
     setSuggestion(chosen);
     setView('suggestion');
@@ -232,7 +240,7 @@ export default function App() {
           ) : view === 'suggestions' ? (
             <SuggestionsPage
               key="suggestions"
-              restSeconds={SUGGESTION_REST_SECONDS}
+              restSeconds={suggestionRest}
               onOpen={openSuggestion}
               onBack={goToList}
             />
@@ -240,8 +248,9 @@ export default function App() {
             <SuggestionPage
               key="suggestion"
               suggestion={suggestion}
-              restSeconds={SUGGESTION_REST_SECONDS}
-              onUse={() => addAndOpen({ name: suggestion.name, steps: stepsOf(suggestion, SUGGESTION_REST_SECONDS) })}
+              restSeconds={suggestionRest}
+              onChangeRest={changeSuggestionRest}
+              onUse={() => addAndOpen({ name: suggestion.name, steps: stepsOf(suggestion, suggestionRest) })}
               onBack={() => setView('suggestions')}
             />
           ) : view === 'config' ? (

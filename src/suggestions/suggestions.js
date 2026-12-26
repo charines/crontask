@@ -1,5 +1,6 @@
 import { toStep } from '../sequence/sequence'
 
+export const MAX_REST_SECONDS = 60
 const SIDE_CHANGE_SECONDS = 5
 
 // Catálogo da spec #25: número, nome, segundos e se é feito dos dois lados.

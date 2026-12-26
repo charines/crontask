@@ -3,9 +3,9 @@ import { motion } from 'framer-motion';
 import { Copy } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import { formatDuration, totalSeconds } from '../format';
-import { stepsOf, stretchesOf } from '../suggestions/suggestions';
+import { MAX_REST_SECONDS, stepsOf, stretchesOf } from '../suggestions/suggestions';
 
-export default function SuggestionPage({ suggestion, restSeconds, onUse, onBack }) {
+export default function SuggestionPage({ suggestion, restSeconds, onChangeRest, onUse, onBack }) {
   return (
     <motion.div
       initial={{ opacity: 0, x: 20 }}
@@ -30,6 +30,22 @@ export default function SuggestionPage({ suggestion, restSeconds, onUse, onBack 
       </div>
 
       <div className="absolute bottom-0 left-0 w-full p-6 pb-10 bg-background-dark/95 border-t border-white/10 backdrop-blur-md">
+        <div className="mb-3 px-1">
+          <div className="flex items-center justify-between">
+            <label htmlFor="suggestion-rest" className="text-sm font-medium text-slate-400">Descanso entre alongamentos</label>
+            <span className="text-base font-bold text-white">{restSeconds === 0 ? 'Sem descanso' : `${restSeconds} s`}</span>
+          </div>
+          <input
+            id="suggestion-rest"
+            type="range"
+            min="0"
+            max={MAX_REST_SECONDS}
+            step="5"
+            value={restSeconds}
+            onChange={(e) => onChangeRest(Number(e.target.value))}
+            className="w-full h-11 accent-primary"
+          />
+        </div>
         <div className="flex items-center justify-between mb-4 px-1">
           <span className="text-sm font-medium text-slate-400">Tempo total</span>
           <span className="text-base font-bold text-primary">{formatDuration(totalSeconds(stepsOf(suggestion, restSeconds)))}</span>
