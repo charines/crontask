@@ -31,4 +31,12 @@ describe('sessão', () => {
     // 5 de preparação + 30 + 10 = 45; aos 52 s faltam 13 dos 20 da terceira.
     expect(read(session, at(52))).toMatchObject({ phase: 'step', stepIndex: 2, secondsLeft: 13 })
   })
+
+  test('conclui quando a última etapa termina, mesmo muito tempo depois', () => {
+    const session = start(SEQUENCE, T0)
+
+    expect(read(session, at(64))).toMatchObject({ phase: 'step', stepIndex: 2, secondsLeft: 1 })
+    expect(read(session, at(65))).toMatchObject({ phase: 'completed', secondsLeft: 0 })
+    expect(read(session, at(9000))).toMatchObject({ phase: 'completed', secondsLeft: 0 })
+  })
 })
