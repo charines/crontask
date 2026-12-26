@@ -84,4 +84,16 @@ describe('avisos na tela', () => {
       [12, TICK], [13, TICK], [14, TICK], [15, STEP], [15, END], // 4 s de descanso e a conclusão
     ])
   })
+
+  test('depois de bloquear e desbloquear, os próximos bipes voltam a tocar', async () => {
+    const speaker = fakeSpeaker()
+    await startSession()
+    await passSeconds(1)
+
+    speaker.silence()
+    fireEvent(document, new Event('visibilitychange'))
+    for (let second = 0; second < 4; second++) await passSeconds(1)
+
+    expect(speaker.beeps.map(([, frequency]) => frequency)).toEqual([TICK, TICK, TICK, STEP])
+  })
 })
