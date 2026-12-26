@@ -51,6 +51,7 @@ export default function TimerPage({ steps, reading, onTogglePause, onClose, onSk
       <div className="flex items-center p-4 justify-between z-20">
         <button
           onClick={onClose}
+          aria-label="Sair da sessão"
           className="text-white flex size-12 shrink-0 items-center justify-center rounded-full hover:bg-white/10 transition-colors"
         >
           <X size={24} />

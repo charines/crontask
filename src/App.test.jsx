@@ -73,4 +73,15 @@ describe('sessão na tela', () => {
     expect(currentStep()).toBe('1 de 2')
     expect(timeLeft()).toBe('30')
   })
+
+  test('tocar num botão do timer enquanto a tela sai não quebra o app', async () => {
+    await startSession()
+    const skipButton = screen.getByRole('button', { name: 'Pular etapa' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sair da sessão' }))
+    fireEvent.click(skipButton)
+    await passSeconds(1)
+
+    expect(screen.getByRole('heading', { name: 'Configurar Sequência' })).toBeInTheDocument()
+  })
 })
