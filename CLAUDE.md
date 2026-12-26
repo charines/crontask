@@ -40,6 +40,9 @@ Charles.
   lê o relógio; toda função recebe `now`. Ver ADR 0001.
 - `src/sequence/sequence.js` — regra única de etapa válida, usada pelo
   formulário, pela importação e pela leitura dos dados salvos.
+- `src/library/library.js` — Minhas sequências: lista em ordem de uso, leitura
+  dos dados salvos (inclusive do formato antigo) e arquivos. Pura.
+- `src/suggestions/suggestions.js` — catálogo de alongamentos e sugestões. Puro.
 - `src/App.jsx` — estado da aplicação, relógio (`Date.now`) e alternância
   entre as views.
 - `src/useScreenWakeLock.js` — mantém a tela acesa com a sessão correndo;
@@ -47,8 +50,8 @@ Charles.
 - `src/session/cues.js` — regra pura dos avisos (bipe curto, troca e
   conclusão), ligada à tela por `src/useSessionCues.js`. `src/sound.js` toca
   (ver ADR 0002) e `src/vibration.js` vibra.
-- `src/pages/` — views: `LandingPage`, `ConfigPage`, `TimerPage` e
-  `CompletionPage`.
+- `src/pages/` — views: `LandingPage` (Minhas sequências), `SuggestionsPage`,
+  `SuggestionPage`, `ConfigPage`, `TimerPage` e `CompletionPage`.
 - `public/treino_alongamento.json` — rotina padrão de alongamento,
   usada como import/export de exemplo.
 - `design_backup/` — propostas visuais originais (HTML/PNG), não faz
@@ -59,6 +62,8 @@ Charles.
 - Import/export de listas de atividades é feito em JSON — manter
   compatibilidade com o formato de `public/treino_alongamento.json` ao
   alterar a estrutura de dados de uma atividade.
+- O app ocupa a altura da tela (`h-dvh`) e cada view rola por dentro. A
+  variante `short:` do Tailwind compacta o timer em telas baixas.
 - Persistência é só `localStorage` — não há backend. Dados salvos podem vir
   estragados: ler sempre com tratamento, nunca com `JSON.parse` direto.
 

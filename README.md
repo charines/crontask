@@ -14,8 +14,10 @@ Uma aplicação web moderna e minimalista para gerenciar sequências de atividad
   - Tela de conclusão, com opção de repetir.
 - 🚨 **Alertas Visuais**: A tela pulsa nos últimos 5 segundos de cada atividade para te alertar sem precisar olhar fixamente.
 - 🔮 **Previsão da Próxima Etapa**: Saiba o que vem a seguir através de um card informativo durante a sessão ativa.
-- 💾 **Persistência Local**: Sua sequência fica salva no navegador (`localStorage`). Para abrir o app é preciso internet.
+- 💾 **Persistência Local**: Suas sequências ficam salvas só no navegador deste aparelho (`localStorage`). Para abrir o app é preciso internet.
 - 🔔 **Avisos Sonoros**: Bipes nos 3 segundos finais, na troca de etapa e na conclusão, por cima da sua música. No iPhone, a chave de silencioso precisa estar desligada. No Android, também vibra.
+- 🤸 **Sugestões de Alongamento**: 14 modelos por treino ou região do corpo. Usar um modelo cria uma cópia sua, que você ajusta à vontade.
+- 🗂️ **Minhas Sequências**: Guarde várias, com nome, e salve todas em um arquivo para levar a outro aparelho.
 - 📱 **Tela Acesa**: O celular não apaga a tela durante a sessão, nos navegadores que permitem.
 
 ## 🛠️ Stack Tecnológica

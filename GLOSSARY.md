@@ -22,6 +22,24 @@ _Avoid_: Exercício, tarefa
 Etapa de pausa entre atividades. Conta como etapa em tudo.
 _Avoid_: Intervalo, pausa (pausar é parar a sessão)
 
+**Minhas sequências**:
+As sequências da pessoa, cada uma com nome, guardadas só no aparelho dela.
+_Avoid_: Biblioteca, favoritos
+
+### Sugestões
+
+**Sugestão**:
+Modelo pronto que o app oferece, por treino ou região do corpo. Nunca muda: usar uma sugestão é copiá-la para Minhas sequências.
+_Avoid_: Sequência padrão, template
+
+**Alongamento**:
+Item do catálogo de sugestões, com número, tempo e lados. Na sequência, vira uma ou duas atividades.
+_Avoid_: Exercício
+
+**Troca de lado**:
+Descanso de 5 segundos entre o lado direito e o esquerdo de um alongamento.
+_Avoid_: Intervalo
+
 ### Execução
 
 **Sessão**:
