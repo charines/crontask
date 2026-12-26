@@ -37,6 +37,12 @@ export function createSteps({ name, duration, bothSides, addRest, restDuration }
   return { steps, errors: [] }
 }
 
+export function changeStep(step, { name, duration }) {
+  const problems = problemsWith({ name, durationSeconds: duration })
+  if (problems.length > 0) return { step, errors: describeProblems('Etapa', problems) }
+  return { step: { ...step, name: name.trim(), durationSeconds: toSeconds(duration) }, errors: [] }
+}
+
 // Separa as etapas válidas dos erros; quem chama decide se aproveita as válidas.
 export function checkSteps(items, labelOf = (number) => `Etapa ${number}`) {
   const steps = []
