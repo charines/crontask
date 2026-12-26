@@ -82,6 +82,13 @@ export default function LandingPage({ library, notices, onStart, onEdit, onDelet
           <span className="text-lg uppercase tracking-wider">Criar a minha</span>
         </button>
         <ImportButton onImport={onImport} />
+        <PageLink
+          to="/sobre"
+          onNavigate={onNavigate}
+          className="flex min-h-11 items-center justify-center text-sm font-semibold text-slate-400 hover:text-white transition-colors"
+        >
+          Sobre o CronTask
+        </PageLink>
       </div>
     </motion.div>
   );

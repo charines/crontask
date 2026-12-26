@@ -16,6 +16,13 @@ const SUGGESTION_LIST = {
     'Alongamentos para corrida, musculação, natação e jiu-jitsu, e para 10 regiões do corpo, com desenhos e timer. Grátis e sem cadastro.',
 }
 
+const ABOUT = {
+  path: '/sobre',
+  view: 'about',
+  title: 'Sobre o CronTask: como funciona',
+  description: 'O que o CronTask faz, como usar no celular e onde ficam os seus dados.',
+}
+
 export const NOT_FOUND = {
   path: null,
   view: 'notFound',
@@ -24,7 +31,7 @@ export const NOT_FOUND = {
 }
 
 // As páginas públicas, com endereço próprio. Editar e treinar não têm.
-export const PAGES = [HOME, SUGGESTION_LIST, ...SUGGESTIONS.map(suggestionPage)]
+export const PAGES = [HOME, SUGGESTION_LIST, ...SUGGESTIONS.map(suggestionPage), ABOUT]
 
 export function pageAt(pathname) {
   const path = pathname.replace(/\/+$/, '') || '/'

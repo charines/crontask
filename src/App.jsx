@@ -4,6 +4,7 @@ import { AnimatePresence } from 'framer-motion';
 import LandingPage from './pages/LandingPage';
 import ConfigPage from './pages/ConfigPage';
 import TimerPage from './pages/TimerPage';
+import AboutPage from './pages/AboutPage';
 import CompletionPage from './pages/CompletionPage';
 import NotFoundPage from './pages/NotFoundPage';
 import SuggestionPage from './pages/SuggestionPage';
@@ -300,6 +301,8 @@ export default function App() {
               onUse={() => copySuggestion(page)}
               onBack={() => goUp('/alongamento')}
             />
+          ) : view === 'about' ? (
+            <AboutPage key="about" onNavigate={goTo} onBack={() => goUp('/')} />
           ) : view === 'notFound' ? (
             <NotFoundPage key="notFound" onNavigate={goTo} />
           ) : view === 'config' ? (
