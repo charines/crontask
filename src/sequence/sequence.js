@@ -1,12 +1,28 @@
 export const MAX_NAME_LENGTH = 180
 
 export function importSteps(text) {
-  const items = JSON.parse(text)
+  const items = parse(text)
+  if (items === undefined) return rejected('O arquivo não é um JSON válido')
+  if (!Array.isArray(items)) return rejected('O arquivo não tem uma lista de etapas')
+  if (items.length === 0) return rejected('O arquivo não tem nenhuma etapa')
+
   const errors = items.flatMap((item, index) => {
     const problems = problemsWith(item)
     return problems.length > 0 ? [`Etapa ${index + 1}: ${problems.join(' e ')}`] : []
   })
   return { steps: errors.length > 0 ? [] : items.map(toStep), errors }
+}
+
+function rejected(error) {
+  return { steps: [], errors: [error] }
+}
+
+function parse(text) {
+  try {
+    return JSON.parse(text)
+  } catch {
+    return undefined
+  }
 }
 
 function toStep({ name, durationSeconds, isBreak }) {
