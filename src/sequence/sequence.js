@@ -21,6 +21,12 @@ export function readSavedSteps(text) {
 }
 
 export function createSteps({ name, duration, bothSides, addRest, restDuration }) {
+  const errors = [
+    ['Atividade', problemsWith({ name, durationSeconds: duration })],
+    ['Descanso', addRest ? [durationProblem(restDuration)].filter(Boolean) : []],
+  ].flatMap(([label, problems]) => describeProblems(label, problems))
+  if (errors.length > 0) return { steps: [], errors }
+
   const names = bothSides ? [`${name.trim()} (Direito)`, `${name.trim()} (Esquerdo)`] : [name]
   const steps = names.flatMap((activityName) => {
     const activity = toStep({ name: activityName, durationSeconds: duration })
@@ -36,8 +42,8 @@ function checkSteps(items) {
   const errors = []
   items.forEach((item, index) => {
     const problems = problemsWith(item)
-    if (problems.length > 0) errors.push(`Etapa ${index + 1}: ${problems.join(' e ')}`)
-    else steps.push(toStep(item))
+    if (problems.length === 0) steps.push(toStep(item))
+    errors.push(...describeProblems(`Etapa ${index + 1}`, problems))
   })
   return { steps, errors: summarize(errors) }
 }
@@ -67,6 +73,10 @@ function toStep({ name, durationSeconds, isBreak }) {
 
 function createId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`
+}
+
+function describeProblems(label, problems) {
+  return problems.length > 0 ? [`${label}: ${problems.join(' e ')}`] : []
 }
 
 function problemsWith(item) {
