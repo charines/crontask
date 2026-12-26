@@ -63,4 +63,22 @@ describe('desenhos na sessão', () => {
     expect(screen.getByRole('heading', { name: 'Prancha', level: 1 })).toBeInTheDocument()
     expect(screen.getByText('Tempo Restante')).toBeInTheDocument()
   })
+
+  test('na preparação, na troca de lado e no descanso, mostra o que vem a seguir', async () => {
+    await startSession()
+    expect(drawing()).toBe('Desenho: Tríceps, lado direito')
+    expect(screen.getByText('A seguir')).toBeInTheDocument()
+    expect(timeLeft()).toBe('3')
+
+    await skip(2)
+    expect(drawing()).toBe('Desenho: Tríceps, lado esquerdo')
+    expect(title()).toBe('Tríceps')
+    expect(screen.getByText('A seguir')).toBeInTheDocument()
+    expect(timeLeft()).toBe('5')
+
+    // Depois do descanso vem a Prancha, que não tem desenho.
+    await skip(2)
+    expect(drawing()).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Descanso', level: 1 })).toBeInTheDocument()
+  })
 })
