@@ -13,6 +13,10 @@ export function resume(session, now) {
   return { ...session, startedAt: session.startedAt + (now - session.pausedAt), pausedAt: null }
 }
 
+export function skip(session, now) {
+  return { ...session, index: session.index + 1, startedAt: now }
+}
+
 export function read(session, now) {
   const { steps, index, startedAt, pausedAt } = settle(session, now)
   const isPaused = pausedAt !== null
