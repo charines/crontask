@@ -6,7 +6,16 @@ export function importSteps(text) {
     const problems = problemsWith(item)
     return problems.length > 0 ? [`Etapa ${index + 1}: ${problems.join(' e ')}`] : []
   })
-  return { steps: items, errors }
+  return { steps: errors.length > 0 ? [] : items.map(toStep), errors }
+}
+
+function toStep({ id, name, durationSeconds, isBreak }) {
+  const step = { id: id ?? createId(), name: name.trim(), durationSeconds: toSeconds(durationSeconds) }
+  return isBreak === true ? { ...step, isBreak } : step
+}
+
+function createId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`
 }
 
 function problemsWith(item) {
