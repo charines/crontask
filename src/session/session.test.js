@@ -24,4 +24,11 @@ describe('sessão', () => {
     expect(read(session, at(5))).toMatchObject({ phase: 'step', stepIndex: 0, secondsLeft: 30 })
     expect(read(session, at(15))).toMatchObject({ phase: 'step', stepIndex: 0, secondsLeft: 20 })
   })
+
+  test('depois de uma ausência longa, mostra a etapa em que está de verdade', () => {
+    const session = start(SEQUENCE, T0)
+
+    // 5 de preparação + 30 + 10 = 45; aos 52 s faltam 13 dos 20 da terceira.
+    expect(read(session, at(52))).toMatchObject({ phase: 'step', stepIndex: 2, secondsLeft: 13 })
+  })
 })
