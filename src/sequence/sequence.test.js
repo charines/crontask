@@ -123,4 +123,21 @@ describe('montar etapas pelo formulário', () => {
     ])
     expect(createSteps({ ...FORM, addRest: true }).steps[1].isBreak).toBe(true)
   })
+
+  test.each([
+    [{ name: '  ' }, ['Atividade: falta o nome']],
+    [{ name: '', duration: '' }, ['Atividade: falta o nome e falta a duração']],
+    [{ duration: '0' }, ['Atividade: a duração precisa ser um número maior que zero']],
+    [{ addRest: true, restDuration: '' }, ['Descanso: falta a duração']],
+    [{ duration: '', addRest: true, restDuration: '-1' }, [
+      'Atividade: falta a duração',
+      'Descanso: a duração precisa ser um número maior que zero',
+    ]],
+  ])('com %j, não cria nada e diz o que falta', (changes, errors) => {
+    expect(createSteps({ ...FORM, ...changes })).toEqual({ steps: [], errors })
+  })
+
+  test('sem descanso, ignora os segundos de descanso', () => {
+    expect(createSteps({ ...FORM, addRest: false, restDuration: '' }).errors).toEqual([])
+  })
 })
