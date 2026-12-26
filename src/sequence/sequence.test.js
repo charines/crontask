@@ -59,4 +59,13 @@ describe('importar uma sequência', () => {
 
     expect(steps[0].id).not.toBe(steps[1].id)
   })
+
+  test.each([
+    ['{x', 'O arquivo não é um JSON válido'],
+    ['{"a":1}', 'O arquivo não tem uma lista de etapas'],
+    ['null', 'O arquivo não tem uma lista de etapas'],
+    ['[]', 'O arquivo não tem nenhuma etapa'],
+  ])('recusa o arquivo %s', (text, error) => {
+    expect(importSteps(text)).toEqual({ steps: [], errors: [error] })
+  })
 })
