@@ -14,8 +14,8 @@ com estética glassmorphism dark. O fluxo principal:
    segundos, preview da próxima etapa, pausar, pular e voltar.
 4. **CompletionPage** — conclusão da sessão, com repetir ou voltar.
 
-A configuração é persistida em `localStorage`, funcionando offline
-após o primeiro carregamento.
+A configuração é persistida em `localStorage`. Não há service worker:
+abrir o app precisa de internet.
 
 ## Arquitetura
 
@@ -24,6 +24,7 @@ após o primeiro carregamento.
 - `src/sequence/sequence.js` — regra de etapa válida (formulário, importação
   e dados salvos).
 - `src/App.jsx` — estado central, relógio e orquestração entre as views.
+- `src/useScreenWakeLock.js` — mantém a tela acesa durante a sessão.
 - `src/pages/` — views: `LandingPage`, `ConfigPage`, `TimerPage` e
   `CompletionPage`.
 - `src/index.css` — sistema de design (variáveis CSS, animações,
