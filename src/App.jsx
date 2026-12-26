@@ -7,7 +7,9 @@ import TimerPage from './pages/TimerPage';
 import CompletionPage from './pages/CompletionPage';
 import { createSteps, importSteps, readSavedSteps } from './sequence/sequence';
 import { back, pause, read, resume, skip, start } from './session/session';
+import { enableSound, playSound } from './sound';
 import { useScreenWakeLock } from './useScreenWakeLock';
+import { useSessionCues } from './useSessionCues';
 
 const STORAGE_KEY = 'crontask_activities';
 const DAMAGED_COPY_KEY = 'crontask_damaged_copy';
@@ -43,6 +45,7 @@ export default function App() {
   const isRunning = reading !== null && !isCompleted && !reading.isPaused;
 
   useScreenWakeLock(isRunning);
+  useSessionCues(session, now, playSound);
 
   // Precisa vir antes do efeito que grava a sequência por cima dos dados estragados.
   useEffect(() => {
@@ -107,6 +110,7 @@ export default function App() {
 
   const startSequence = () => {
     if (activities.length === 0) return;
+    enableSound();
     const startedAt = Date.now();
     setSession(start(activities, startedAt));
     setNow(startedAt);
