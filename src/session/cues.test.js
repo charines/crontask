@@ -25,4 +25,22 @@ describe('avisos da sessão', () => {
   test('troca e conclusão têm avisos próprios', () => {
     expect([5, 35, 45].map((seconds) => cueAt(seconds))).toEqual(['step', 'step', 'completed'])
   })
+
+  test('mudar de etapa na mão não avisa, mas pular a última conclui com aviso', () => {
+    const change = (action, seconds, session = SESSION) =>
+      cueBetween({ session, now: at(seconds - 0.1) }, { session: action(session, at(seconds)), now: at(seconds) })
+
+    expect(change(skip, 20)).toBe(null)
+    expect(change(back, 36)).toBe(null)
+    expect(change(skip, 40)).toBe('completed')
+    expect(change(skip, 90, pause(SESSION, at(40)))).toBe('completed')
+  })
+
+  test('pausar e retomar nos segundos finais não repete o bipe', () => {
+    const paused = pause(SESSION, at(32.5))
+    const resumed = resume(paused, at(60))
+
+    expect(cueBetween({ session: SESSION, now: at(32.4) }, { session: paused, now: at(32.5) })).toBe(null)
+    expect(cueBetween({ session: paused, now: at(32.5) }, { session: resumed, now: at(60) })).toBe(null)
+  })
 })
