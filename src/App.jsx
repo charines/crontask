@@ -9,12 +9,22 @@ import { importSteps, readSavedSteps } from './sequence/sequence';
 import { back, pause, read, resume, skip, start } from './session/session';
 
 const STORAGE_KEY = 'crontask_activities';
+const DAMAGED_COPY_KEY = 'crontask_damaged_copy';
 const TICK_MS = 200;
 
 function loadSaved() {
   const content = localStorage.getItem(STORAGE_KEY);
   const { steps, errors } = readSavedSteps(content);
-  return { steps, damagedCopy: errors.length > 0 ? { content, errors } : null };
+  return { steps, damagedCopy: errors.length > 0 ? { content, errors } : loadDamagedCopy() };
+}
+
+function loadDamagedCopy() {
+  try {
+    const { content, errors } = JSON.parse(localStorage.getItem(DAMAGED_COPY_KEY));
+    return typeof content === 'string' && Array.isArray(errors) ? { content, errors } : null;
+  } catch {
+    return null;
+  }
 }
 
 export default function App() {
@@ -30,6 +40,12 @@ export default function App() {
   const reading = session && read(session, now);
   const isCompleted = reading?.phase === 'completed';
   const isRunning = reading !== null && !isCompleted && !reading.isPaused;
+
+  // Precisa vir antes do efeito que grava a sequência por cima dos dados estragados.
+  useEffect(() => {
+    if (damagedCopy) localStorage.setItem(DAMAGED_COPY_KEY, JSON.stringify(damagedCopy));
+    else localStorage.removeItem(DAMAGED_COPY_KEY);
+  }, [damagedCopy]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(activities));
