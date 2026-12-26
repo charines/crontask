@@ -60,7 +60,7 @@ describe('desenhos na sessão', () => {
     await skip(5)
 
     expect(drawing()).toBeNull()
-    expect(screen.getByRole('heading', { name: 'Prancha' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Prancha', level: 1 })).toBeInTheDocument()
     expect(screen.getByText('Tempo Restante')).toBeInTheDocument()
   })
 })

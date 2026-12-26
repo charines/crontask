@@ -11,6 +11,8 @@ import {
   Volume2,
   VolumeX
 } from 'lucide-react';
+import DrawnStep from '../components/DrawnStep';
+import { drawingOf } from '../drawings/drawings';
 
 const PREPARATION = { name: "Prepare-se!", durationSeconds: 5 };
 
@@ -23,6 +25,8 @@ export default function TimerPage({ steps, reading, onTogglePause, onClose, onSk
   const nextStep = steps[currentIndex + 1] ?? null;
   const isBreak = currentStep.isBreak || isPreparation;
 
+  const drawing = drawingOf(currentStep);
+
   // Com duração quebrada, os segundos arredondados podem passar da duração.
   const progress = Math.min(100, (timeLeft / currentStep.durationSeconds) * 100);
   const isLastSeconds = timeLeft <= 5 && timeLeft > 0;
@@ -32,6 +36,8 @@ export default function TimerPage({ steps, reading, onTogglePause, onClose, onSk
     const secs = Math.round(seconds % 60);
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
+
+  const time = timeLeft < 60 ? timeLeft : formatTime(timeLeft);
 
   const getStrokeDashOffset = () => {
     const radius = 120;
@@ -71,6 +77,7 @@ export default function TimerPage({ steps, reading, onTogglePause, onClose, onSk
       </div>
 
       {/* Timer Area */}
+      {drawing ? <DrawnStep drawing={drawing} time={time} progress={progress} /> : (
       <main className="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col items-center px-6 z-10 w-full">
         <div className="relative inline-flex items-center justify-center mt-auto mb-6 short:mb-2 shrink-0">
           {/* Progress Circle */}
@@ -101,7 +108,7 @@ export default function TimerPage({ steps, reading, onTogglePause, onClose, onSk
               animate={{ scale: 1, opacity: 1 }}
               className="text-white text-[90px] short:text-[64px] font-black leading-none tabular-nums"
             >
-              {timeLeft < 60 ? timeLeft : formatTime(timeLeft)}
+              {time}
             </motion.h1>
             <span className={`font-bold tracking-[0.2em] text-[10px] uppercase mt-2 opacity-80 ${isBreak ? 'text-amber-500' : 'text-primary'}`}>
               {isPreparation ? 'Segundos para começar' : 'Tempo Restante'}
@@ -131,10 +138,11 @@ export default function TimerPage({ steps, reading, onTogglePause, onClose, onSk
           </div>
         </div>
       </main>
+      )}
 
       {/* Footer / Next Activity */}
       <footer className="p-6 pb-12 short:pt-3 short:pb-5 z-10 w-full shrink-0">
-        <div className="max-w-xs mx-auto mb-8 short:mb-4">
+        {!drawing && <div className="max-w-xs mx-auto mb-8 short:mb-4">
           <AnimatePresence mode="wait">
             {nextStep ? (
               <motion.div
@@ -167,7 +175,7 @@ export default function TimerPage({ steps, reading, onTogglePause, onClose, onSk
                 <div className="h-20" /> /* Spacer if no next activity */
             )}
           </AnimatePresence>
-        </div>
+        </div>}
 
         {/* Controls */}
         <div className="flex items-center justify-center gap-8">
