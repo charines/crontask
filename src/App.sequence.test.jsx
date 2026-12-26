@@ -87,4 +87,20 @@ describe('sequência na tela', () => {
 
     expect(downloaded).toContain('[{"name":"Pran')
   })
+
+  test('a cópia continua disponível ao reabrir o app, até ser descartada', async () => {
+    localStorage.setItem('crontask_activities', '[{"name":"Prancha","durationSeconds":30},{"name":"Salto"}]')
+    const first = await openSavedConfig()
+    expect(stepNames()).toEqual(['Prancha'])
+    first.unmount()
+
+    const second = await openSavedConfig()
+    expect(screen.getByRole('alert')).toHaveTextContent('Etapa 2: falta a duração')
+    await userEvent.click(screen.getByRole('button', { name: 'Descartar cópia' }))
+    second.unmount()
+
+    await openSavedConfig()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(stepNames()).toEqual(['Prancha'])
+  })
 })
