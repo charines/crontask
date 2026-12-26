@@ -14,7 +14,10 @@ export function importSteps(text) {
 }
 
 export function readSavedSteps(text) {
-  return checkSteps(parse(text))
+  if (text === null) return { steps: [], errors: [] }
+  const items = parse(text)
+  if (!Array.isArray(items)) return rejected('A sequência salva estava ilegível')
+  return checkSteps(items)
 }
 
 // Separa as etapas válidas dos erros; quem chama decide se aproveita as válidas.
