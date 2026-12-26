@@ -34,4 +34,15 @@ describe('sequência na tela', () => {
     expect(notice).toHaveTextContent('Etapa 2: falta a duração')
     expect(stepNames()).toEqual(['Prancha'])
   })
+
+  test('importar o arquivo corrigido tira o aviso e mostra as etapas', async () => {
+    await openConfig()
+    await importFile('{x')
+    expect(await screen.findByRole('alert')).toHaveTextContent('O arquivo não é um JSON válido')
+
+    await importFile('[{"name":"Salto","durationSeconds":5}]')
+
+    await vi.waitFor(() => expect(stepNames()).toEqual(['Salto']))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
 })

@@ -87,7 +87,7 @@ export default function App() {
       return;
     }
     setActivities(steps);
-    setNotice(null);
+    //X
   };
 
   const deleteActivity = (id) => {
