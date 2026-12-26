@@ -89,3 +89,22 @@ test.describe('CronTask E2E Tests', () => {
     await expect(page.locator('text=Nenhuma atividade adicionada ainda')).toBeVisible();
   });
 });
+
+test('usar uma sugestão deixa a cópia pronta para iniciar, sem rolar a tela', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 }); // iPhone 13 no Safari
+  await page.goto('http://localhost:5173/');
+  await page.click('button:has-text("Sugestões")');
+  await page.click('button:has-text("Corrida")');
+  await page.click('button:has-text("Usar esta sugestão")');
+
+  await expect(page.locator('text=19 Etapas')).toBeVisible();
+  await expect(page.locator('button:has-text("Iniciar Sequência")')).toBeInViewport({ ratio: 1 });
+
+  const name = page.getByRole('button', { name: 'Ajustar Panturrilha na parede (Esquerdo)' });
+  expect(await name.evaluate((button) => button.parentElement.scrollWidth <= button.parentElement.clientWidth)).toBe(true);
+
+  await page.click('button:has-text("Iniciar Sequência")');
+  await page.click('[aria-label="Pular etapa"]');
+  await expect(page.getByRole('heading', { name: 'Panturrilha na parede (Direito)' })).toBeVisible();
+  await expect(page.locator('[aria-label="Pausar"]')).toBeInViewport({ ratio: 1 });
+});
