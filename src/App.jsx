@@ -10,6 +10,7 @@ import NotFoundPage from './pages/NotFoundPage';
 import SuggestionPage from './pages/SuggestionPage';
 import SuggestionsPage from './pages/SuggestionsPage';
 import Notice from './components/Notice';
+import Shell from './components/Shell';
 import { downloadText } from './download';
 import {
   addSequence,
@@ -27,7 +28,7 @@ import { back, pause, read, resume, skip, start } from './session/session';
 import { readSetting } from './settings';
 import { pageAt } from './site/pages';
 import { enableSound, playSound } from './sound';
-import { MAX_REST_SECONDS, stepsOf } from './suggestions/suggestions';
+import { DEFAULT_REST_SECONDS, MAX_REST_SECONDS, stepsOf } from './suggestions/suggestions';
 import { useScreenWakeLock } from './useScreenWakeLock';
 import { useSessionCues } from './useSessionCues';
 import { vibrate } from './vibration';
@@ -65,7 +66,7 @@ export default function App() {
   const [library, setLibrary] = useState(loaded.library);
   const [openId, setOpenId] = useState(null);
   const [suggestionRest, setSuggestionRest] = useState(
-    () => readSetting(SUGGESTION_REST_KEY, 10, value => Number.isInteger(value) && value >= 0 && value <= MAX_REST_SECONDS)
+    () => readSetting(SUGGESTION_REST_KEY, DEFAULT_REST_SECONDS, value => Number.isInteger(value) && value >= 0 && value <= MAX_REST_SECONDS)
   );
   const [damagedCopy, setDamagedCopy] = useState(loaded.damagedCopy);
   const [isSoundOn, setIsSoundOn] = useState(() => readSetting(SOUND_KEY, true, value => typeof value === 'boolean'));
@@ -260,89 +261,87 @@ export default function App() {
   }, [isRunning]);
 
   return (
-    <div className="bg-[#0a0f0d] h-dvh text-white font-display flex flex-col items-center selection:bg-primary selection:text-background-dark">
-      <div className="w-full max-w-md bg-background-dark shadow-2xl relative h-full flex flex-col border-x border-white/5 mx-auto overflow-hidden">
-        <AnimatePresence mode="wait">
-          {view === 'landing' ? (
-            <LandingPage
-              key="landing"
-              library={library}
-              notices={<>
-                {damagedCopy && <Notice
-                  title="Etapas salvas descartadas"
-                  lines={damagedCopy.errors}
-                  action={{ label: 'Baixar cópia', onClick: () => downloadText('copia_descartada.json', damagedCopy.content) }}
-                  closeLabel="Descartar cópia"
-                  onClose={() => setDamagedCopy(null)}
-                />}
-                {notice && <Notice {...notice} onClose={() => setNotice(null)} />}
-              </>}
-              onImport={importFile}
-              onExportAll={() => downloadText('minhas_sequencias.json', exportLibrary(library))}
-              onStart={startSequence}
-              onEdit={editSequence}
-              onDelete={deleteSequence}
-              onCreate={() => addAndOpen({ name: DEFAULT_NAME, steps: [] })}
-              onNavigate={goTo}
-            />
-          ) : view === 'suggestions' ? (
-            <SuggestionsPage
-              key="suggestions"
-              restSeconds={suggestionRest}
-              onNavigate={goTo}
-              onBack={() => goUp('/')}
-            />
-          ) : view === 'suggestion' ? (
-            <SuggestionPage
-              key="suggestion"
-              suggestion={page.suggestion}
-              restSeconds={suggestionRest}
-              onChangeRest={changeSuggestionRest}
-              onUse={() => copySuggestion(page)}
-              onBack={() => goUp('/alongamento')}
-            />
-          ) : view === 'about' ? (
-            <AboutPage key="about" onNavigate={goTo} onBack={() => goUp('/')} />
-          ) : view === 'notFound' ? (
-            <NotFoundPage key="notFound" onNavigate={goTo} />
-          ) : view === 'config' ? (
-            <ConfigPage
-              key="config"
-              sequenceName={openSequence.name}
-              onRename={name => setLibrary(current => renameSequence(current, openId, name))}
-              activities={activities}
-              onAdd={addSteps}
-              onChangeStep={editStep}
-              onDelete={deleteActivity}
-              onMove={moveActivity}
-              onClear={clearAll}
-              onStart={() => startSequence(openId)}
-              onBack={showPage}
-              notice={notice}
-              onCloseNotice={() => setNotice(null)}
-            />
-          ) : isCompleted ? (
-            <CompletionPage
-              key="completion"
-              stepCount={session.steps.length}
-              onRepeat={() => startSequence(openId)}
-              onBack={showPage}
-            />
-          ) : (
-            <TimerPage
-              key="timer"
-              steps={session.steps}
-              reading={reading}
-              onTogglePause={togglePause}
-              isSoundOn={isSoundOn}
-              onToggleSound={toggleSound}
-              onClose={showPage}
-              onSkip={() => updateSession(skip)}
-              onStepBack={() => updateSession(back)}
-            />
-          )}
-        </AnimatePresence>
-      </div>
-    </div>
+    <Shell>
+      <AnimatePresence mode="wait" initial={false}>
+        {view === 'landing' ? (
+          <LandingPage
+            key="landing"
+            library={library}
+            notices={<>
+              {damagedCopy && <Notice
+                title="Etapas salvas descartadas"
+                lines={damagedCopy.errors}
+                action={{ label: 'Baixar cópia', onClick: () => downloadText('copia_descartada.json', damagedCopy.content) }}
+                closeLabel="Descartar cópia"
+                onClose={() => setDamagedCopy(null)}
+              />}
+              {notice && <Notice {...notice} onClose={() => setNotice(null)} />}
+            </>}
+            onImport={importFile}
+            onExportAll={() => downloadText('minhas_sequencias.json', exportLibrary(library))}
+            onStart={startSequence}
+            onEdit={editSequence}
+            onDelete={deleteSequence}
+            onCreate={() => addAndOpen({ name: DEFAULT_NAME, steps: [] })}
+            onNavigate={goTo}
+          />
+        ) : view === 'suggestions' ? (
+          <SuggestionsPage
+            key="suggestions"
+            restSeconds={suggestionRest}
+            onNavigate={goTo}
+            onBack={() => goUp('/')}
+          />
+        ) : view === 'suggestion' ? (
+          <SuggestionPage
+            key="suggestion"
+            suggestion={page.suggestion}
+            restSeconds={suggestionRest}
+            onChangeRest={changeSuggestionRest}
+            onUse={() => copySuggestion(page)}
+            onBack={() => goUp('/alongamento')}
+          />
+        ) : view === 'about' ? (
+          <AboutPage key="about" onNavigate={goTo} onBack={() => goUp('/')} />
+        ) : view === 'notFound' ? (
+          <NotFoundPage key="notFound" onNavigate={goTo} />
+        ) : view === 'config' ? (
+          <ConfigPage
+            key="config"
+            sequenceName={openSequence.name}
+            onRename={name => setLibrary(current => renameSequence(current, openId, name))}
+            activities={activities}
+            onAdd={addSteps}
+            onChangeStep={editStep}
+            onDelete={deleteActivity}
+            onMove={moveActivity}
+            onClear={clearAll}
+            onStart={() => startSequence(openId)}
+            onBack={showPage}
+            notice={notice}
+            onCloseNotice={() => setNotice(null)}
+          />
+        ) : isCompleted ? (
+          <CompletionPage
+            key="completion"
+            stepCount={session.steps.length}
+            onRepeat={() => startSequence(openId)}
+            onBack={showPage}
+          />
+        ) : (
+          <TimerPage
+            key="timer"
+            steps={session.steps}
+            reading={reading}
+            onTogglePause={togglePause}
+            isSoundOn={isSoundOn}
+            onToggleSound={toggleSound}
+            onClose={showPage}
+            onSkip={() => updateSession(skip)}
+            onStepBack={() => updateSession(back)}
+          />
+        )}
+      </AnimatePresence>
+    </Shell>
   );
 }

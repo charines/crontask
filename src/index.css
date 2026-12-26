@@ -19,6 +19,11 @@
   }
 }
 
+/* A página pronta de boas-vindas, para quem já tem sequências. */
+.returning [data-prerendered] {
+  visibility: hidden;
+}
+
 /* Celular com as barras do navegador à mostra. */
 @custom-variant short (@media (max-height: 900px));
 
