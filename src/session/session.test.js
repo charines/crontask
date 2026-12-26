@@ -93,4 +93,12 @@ describe('sessão', () => {
     const resumed = resume(session, at(90))
     expect(read(resumed, at(94))).toMatchObject({ stepIndex: 1, secondsLeft: 6, isPaused: false })
   })
+
+  test('guarda a sequência do momento do início', () => {
+    const steps = [...SEQUENCE]
+    const session = start(steps, T0)
+    steps.length = 0
+
+    expect(read(session, at(5))).toMatchObject({ phase: 'step', stepIndex: 0, secondsLeft: 30 })
+  })
 })
