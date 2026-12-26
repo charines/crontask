@@ -43,4 +43,19 @@ describe('avisos da sessão', () => {
     expect(cueBetween({ session: SESSION, now: at(32.4) }, { session: paused, now: at(32.5) })).toBe(null)
     expect(cueBetween({ session: paused, now: at(32.5) }, { session: resumed, now: at(60) })).toBe(null)
   })
+
+  test('na volta de uma ausência, os avisos perdidos não tocam', () => {
+    const returning = (from, to) => cueBetween({ session: SESSION, now: at(from) }, { session: SESSION, now: at(to) })
+
+    expect(returning(10, 37)).toBe(null)
+    expect(returning(10, 33)).toBe(null)
+    expect(returning(10, 300)).toBe(null)
+    // Em segundo plano o navegador atrasa o tique para cerca de 1 s; isso não é ausência.
+    expect(returning(34.1, 35.2)).toBe('step')
+  })
+
+  test('sem sessão antes ou depois, não avisa', () => {
+    expect(cueBetween({ session: null, now: T0 }, { session: SESSION, now: T0 })).toBe(null)
+    expect(cueBetween({ session: SESSION, now: at(10) }, { session: null, now: at(10) })).toBe(null)
+  })
 })
