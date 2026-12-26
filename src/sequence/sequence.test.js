@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { importSteps } from './sequence'
+import { importSteps, readSavedSteps } from './sequence'
 
 const importing = (items) => importSteps(JSON.stringify(items))
 
@@ -86,5 +86,16 @@ describe('importar uma sequência', () => {
     const name = `${'a'.repeat(180)} (Esquerdo)`
 
     expect(importing([{ name, durationSeconds: 5 }])).toMatchObject({ errors: [], steps: [{ name }] })
+  })
+})
+
+describe('ler a sequência salva', () => {
+  test('mantém as etapas boas e diz quais saíram', () => {
+    const { steps, errors } = readSavedSteps(
+      '[{"id":"1","name":"A","durationSeconds":5},{"id":"2","name":"Descanso","durationSeconds":null,"isBreak":true}]',
+    )
+
+    expect(steps).toMatchObject([{ name: 'A', durationSeconds: 5 }])
+    expect(errors).toEqual(['Etapa 2: falta a duração'])
   })
 })
