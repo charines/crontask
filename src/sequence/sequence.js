@@ -9,8 +9,8 @@ export function importSteps(text) {
   return { steps: errors.length > 0 ? [] : items.map(toStep), errors }
 }
 
-function toStep({ id, name, durationSeconds, isBreak }) {
-  const step = { id: id ?? createId(), name: name.trim(), durationSeconds: toSeconds(durationSeconds) }
+function toStep({ name, durationSeconds, isBreak }) {
+  const step = { id: createId(), name: name.trim(), durationSeconds: toSeconds(durationSeconds) }
   return isBreak === true ? { ...step, isBreak } : step
 }
 
