@@ -10,14 +10,15 @@ export function importSteps(text) {
   if (items.length === 0) return rejected('O arquivo não tem nenhuma etapa')
 
   const { steps, errors } = checkSteps(items)
-  return { steps: errors.length > 0 ? [] : steps, errors }
+  return { steps: errors.length > 0 ? [] : steps, errors: summarize(errors) }
 }
 
 export function readSavedSteps(text) {
   if (text === null) return { steps: [], errors: [] }
   const items = parse(text)
   if (!Array.isArray(items)) return rejected('A sequência salva estava ilegível')
-  return checkSteps(items)
+  const { steps, errors } = checkSteps(items)
+  return { steps, errors: summarize(errors) }
 }
 
 export function createSteps({ name, duration, bothSides, addRest, restDuration }) {
@@ -36,19 +37,25 @@ export function createSteps({ name, duration, bothSides, addRest, restDuration }
   return { steps, errors: [] }
 }
 
+export function changeStep(step, { name, duration }) {
+  const problems = problemsWith({ name, durationSeconds: duration })
+  if (problems.length > 0) return { step, errors: describeProblems('Etapa', problems) }
+  return { step: { ...step, name: name.trim(), durationSeconds: toSeconds(duration) }, errors: [] }
+}
+
 // Separa as etapas válidas dos erros; quem chama decide se aproveita as válidas.
-function checkSteps(items) {
+export function checkSteps(items, labelOf = (number) => `Etapa ${number}`) {
   const steps = []
   const errors = []
   items.forEach((item, index) => {
     const problems = problemsWith(item)
     if (problems.length === 0) steps.push(toStep(item))
-    errors.push(...describeProblems(`Etapa ${index + 1}`, problems))
+    errors.push(...describeProblems(labelOf(index + 1), problems))
   })
-  return { steps, errors: summarize(errors) }
+  return { steps, errors }
 }
 
-function summarize(errors) {
+export function summarize(errors) {
   const hidden = errors.length - MAX_ERRORS_SHOWN
   if (hidden <= 0) return errors
   return [...errors.slice(0, MAX_ERRORS_SHOWN), `E mais ${hidden} ${hidden === 1 ? 'etapa' : 'etapas'} com erro`]
@@ -58,7 +65,7 @@ function rejected(error) {
   return { steps: [], errors: [error] }
 }
 
-function parse(text) {
+export function parse(text) {
   try {
     return JSON.parse(text)
   } catch {
@@ -66,12 +73,18 @@ function parse(text) {
   }
 }
 
-function toStep({ name, durationSeconds, isBreak }) {
-  const step = { id: createId(), name: name.trim(), durationSeconds: toSeconds(durationSeconds) }
-  return isBreak === true ? { ...step, isBreak } : step
+// `stretch` é o número do alongamento no catálogo de sugestões, quando houver.
+export function toStep({ name, durationSeconds, isBreak, stretch }) {
+  return {
+    id: createId(),
+    name: name.trim(),
+    durationSeconds: toSeconds(durationSeconds),
+    ...(isBreak === true && { isBreak }),
+    ...(Number.isInteger(stretch) && { stretch }),
+  }
 }
 
-function createId() {
+export function createId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`
 }
 

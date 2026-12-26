@@ -19,7 +19,7 @@ async function press(name) {
 async function startSession() {
   localStorage.setItem('crontask_activities', JSON.stringify(SEQUENCE))
   render(<App />)
-  fireEvent.click(screen.getByRole('button', { name: 'Continuar Sequência' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Iniciar Minha sequência' }))
   // A troca de tela é animada; a preparação de 5 s já está correndo.
   await passSeconds(2)
 }
@@ -82,7 +82,7 @@ describe('sessão na tela', () => {
     fireEvent.click(skipButton)
     await passSeconds(1)
 
-    expect(screen.getByRole('heading', { name: 'Configurar Sequência' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Minhas sequências' })).toBeInTheDocument()
   })
 
   test('ao concluir, mostra a tela de conclusão, e "Repetir" começa pela preparação', async () => {
@@ -100,7 +100,7 @@ describe('sessão na tela', () => {
     expect(timeLeft()).toBe('4')
   })
 
-  test('"Voltar", na conclusão, leva à configuração', async () => {
+  test('"Voltar", na conclusão, leva à lista', async () => {
     await startSession()
     await passSeconds(60)
     await passSeconds(1) // animação da troca de tela
@@ -109,6 +109,6 @@ describe('sessão na tela', () => {
     await press('Voltar')
     await passSeconds(1)
 
-    expect(screen.getByRole('heading', { name: 'Configurar Sequência' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Minhas sequências' })).toBeInTheDocument()
   })
 })

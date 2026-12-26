@@ -21,13 +21,15 @@ abrir o app precisa de internet.
 
 - `src/session/session.js` — motor da sessão, puro (ver
   `docs/adr/0001-sessao-segue-o-relogio-do-sistema.md`).
+- `src/library/library.js` — Minhas sequências (lista, dados salvos e arquivos).
+- `src/suggestions/suggestions.js` — catálogo de alongamentos e sugestões.
 - `src/sequence/sequence.js` — regra de etapa válida (formulário, importação
   e dados salvos).
 - `src/App.jsx` — estado central, relógio e orquestração entre as views.
 - `src/useScreenWakeLock.js` — mantém a tela acesa durante a sessão.
 - `src/session/cues.js`, `src/sound.js` e `src/vibration.js` — avisos sonoros
   e vibração (ver `docs/adr/0002-bipes-se-misturam-com-a-musica.md`).
-- `src/pages/` — views: `LandingPage`, `ConfigPage`, `TimerPage` e
+- `src/pages/` — views: `LandingPage`, `SuggestionsPage`, `SuggestionPage`, `ConfigPage`, `TimerPage` e
   `CompletionPage`.
 - `src/index.css` — sistema de design (variáveis CSS, animações,
   glassmorphism).

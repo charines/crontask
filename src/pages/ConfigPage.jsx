@@ -10,15 +10,17 @@ import {
   ArrowDown,
   ArrowLeftRight,
   Coffee,
-  Download,
-  Upload
+  Download
 } from 'lucide-react';
 import Notice from '../components/Notice';
+import StepEditor from '../components/StepEditor';
 import { downloadText } from '../download';
 import { readSetting } from '../settings';
 import { durationProblem, MAX_NAME_LENGTH } from '../sequence/sequence';
 
-export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClear, onStart, onBack, onImport, notice, onCloseNotice, damagedCopy, onDiscardCopy }) {
+export default function ConfigPage({ sequenceName, onRename, activities, onAdd, onChangeStep, onDelete, onMove, onClear, onStart, onBack, notice, onCloseNotice }) {
+  const [sequenceDraft, setSequenceDraft] = useState(sequenceName);
+  const [editingId, setEditingId] = useState(null);
   const [name, setName] = useState('');
   const [duration, setDuration] = useState('');
   const [bothSides, setBothSides] = useState(false);
@@ -44,17 +46,7 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
   };
 
   const handleExport = () => {
-    downloadText('minha_sequencia.json', JSON.stringify(activities, null, 2));
-  };
-
-  const handleImport = async (e) => {
-    const input = e.target;
-    const [file] = input.files;
-    if (!file) return;
-
-    onImport(await file.text());
-    // Sem isto, escolher de novo o mesmo arquivo, já corrigido, não faria nada.
-    input.value = '';
+    downloadText(`${sequenceName}.json`, JSON.stringify(activities, null, 2));
   };
 
   const totalTime = Math.round(activities.reduce((acc, curr) => acc + curr.durationSeconds, 0));
@@ -64,11 +56,11 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
-      className="flex-1 flex flex-col h-full bg-background-dark"
+      className="flex-1 min-h-0 flex flex-col bg-background-dark"
     >
       {/* Top Navigation */}
       <div className="flex items-center p-4 border-b border-white/10 shrink-0">
-        <button onClick={onBack} className="p-2 -ml-2 rounded-full hover:bg-primary/10 transition-colors">
+        <button onClick={onBack} aria-label="Voltar para a lista" className="p-2 -ml-2 rounded-full hover:bg-primary/10 transition-colors">
           <ArrowLeft size={24} />
         </button>
         <h1 className="text-lg font-bold ml-2">Configurar Sequência</h1>
@@ -82,18 +74,25 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
         )}
       </div>
 
-      {damagedCopy && (
-        <Notice
-          title="Etapas salvas descartadas"
-          lines={damagedCopy.errors}
-          action={{ label: 'Baixar cópia', onClick: () => downloadText('copia_descartada.json', damagedCopy.content) }}
-          closeLabel="Descartar cópia"
-          onClose={onDiscardCopy}
-        />
-      )}
       {notice && <Notice {...notice} onClose={onCloseNotice} />}
 
-      <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-40">
+      <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-8">
+        <div className="flex flex-col gap-2 pt-6">
+          <label htmlFor="sequence-name" className="text-sm font-semibold text-slate-300">Nome da sequência</label>
+          <input
+            id="sequence-name"
+            className="w-full rounded-lg border border-primary/20 bg-primary/5 text-white font-bold focus:border-primary focus:ring-1 focus:ring-primary h-12 px-4 transition-all outline-none"
+            maxLength={60}
+            type="text"
+            value={sequenceDraft}
+            onChange={(e) => {
+              setSequenceDraft(e.target.value);
+              onRename(e.target.value);
+            }}
+            onBlur={() => setSequenceDraft(sequenceName)}
+          />
+        </div>
+
         {/* Header Section */}
         <div className="pt-6 pb-2 flex items-end justify-between">
           <div>
@@ -108,10 +107,6 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
             >
               <Download size={20} />
             </button>
-            <label className="p-2 bg-primary/10 text-primary border border-primary/20 rounded-lg hover:bg-primary/20 transition-all cursor-pointer">
-              <Upload size={20} />
-              <input type="file" aria-label="Importar Sequência" accept=".json" onChange={handleImport} className="hidden" />
-            </label>
           </div>
         </div>
 
@@ -221,7 +216,7 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 key={activity.id}
-                className={`flex items-center gap-3 p-4 rounded-xl border transition-colors group ${
+                className={`relative flex items-center gap-3 p-4 rounded-xl border transition-colors group ${
                   activity.isBreak 
                     ? 'bg-amber-500/5 border-amber-500/20' 
                     : 'bg-primary/5 border-primary/10 hover:border-primary/30'
@@ -234,11 +229,29 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
                 }`}>
                   {activity.isBreak ? <Coffee size={14} /> : index + 1}
                 </div>
+                {editingId === activity.id ? (
+                  <StepEditor
+                    step={activity}
+                    onSave={(changes) => {
+                      if (onChangeStep(activity, changes)) setEditingId(null);
+                    }}
+                    onCancel={() => setEditingId(null)}
+                  />
+                ) : (<>
                 <div className="flex-1 min-w-0">
-                  <h4 className={`font-semibold text-sm truncate ${activity.isBreak ? 'text-amber-500' : ''}`}>{activity.name}</h4>
+                  <h4 className={`font-semibold text-sm ${activity.isBreak ? 'text-amber-500' : ''}`}>
+                    {/* O toque vale na linha inteira. */}
+                    <button
+                      onClick={() => setEditingId(activity.id)}
+                      aria-label={`Ajustar ${activity.name}`}
+                      className="text-left after:absolute after:inset-0"
+                    >
+                      {activity.name}
+                    </button>
+                  </h4>
                   <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">{activity.durationSeconds} segundos</p>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="relative z-10 flex items-center gap-1">
                   <button
                     onClick={() => onMove(activity.id, 'up')}
                     disabled={index === 0}
@@ -260,6 +273,7 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
                     <Trash2 size={16} />
                   </button>
                 </div>
+                </>)}
               </motion.div>
             ))}
             {activities.length === 0 && (
@@ -272,7 +286,7 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
       </div>
 
       {/* Sticky Footer */}
-      <div className="absolute bottom-0 left-0 w-full p-6 bg-background-dark/95 border-t border-white/10 pb-10 backdrop-blur-md">
+      <div className="shrink-0 px-6 pt-4 pb-8 border-t border-white/10">
         <div className="flex items-center justify-between mb-4 px-1">
           <span className="text-sm font-medium text-slate-500">Duração Total:</span>
           <span className="text-base font-bold text-primary">{totalTime} segundos</span>

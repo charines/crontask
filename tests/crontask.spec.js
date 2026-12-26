@@ -5,7 +5,7 @@ test.describe('CronTask E2E Tests', () => {
     // Navigate to the app (assuming it's running on dev server)
     await page.goto('http://localhost:5173/');
     // App now opens on LandingPage; navigate to ConfigPage first.
-    await page.click('button:has-text("Começar Agora")');
+    await page.click('button:has-text("Criar a minha")');
     // Disable the automatic rest feature so activity counts
     // in this suite match one activity added = one entry in the list.
     await page.click('text=Adicionar descanso');
@@ -53,9 +53,9 @@ test.describe('CronTask E2E Tests', () => {
     // 9. Wait for completion
     await expect(page.locator('text=Sequência concluída!')).toBeVisible({ timeout: 10000 });
 
-    // 10. Go back to config screen
+    // 10. Go back to the list
     await page.click('button:has-text("Voltar")');
-    await expect(page.locator('text=Configurar Sequência')).toBeVisible();
+    await expect(page.locator('text=Minhas sequências')).toBeVisible();
   });
 
   test('should persist data in localStorage', async ({ page }) => {
@@ -65,15 +65,14 @@ test.describe('CronTask E2E Tests', () => {
 
     // Reload page
     await page.reload();
-    // Reload resets the view state to LandingPage; navigate back to
-    // ConfigPage (activities persisted, so the button reads "Configurar Nova").
-    await page.click('button:has-text("Configurar Nova")');
+    // Reload goes back to the list; open the saved sequence.
+    await page.click('[aria-label="Editar Minha sequência"]');
 
     // Verify it's still there
     await expect(page.locator('text=Tarefa Persistente')).toBeVisible();
     // "10 segundos" also appears in the footer's total-duration summary,
     // so scope the check to the activity row specifically.
-    await expect(page.locator('text=Tarefa Persistente').locator('..').locator('text=10 segundos')).toBeVisible();
+    await expect(page.locator('.group', { hasText: 'Tarefa Persistente' }).locator('text=10 segundos')).toBeVisible();
   });
 
   test('should clear all activities', async ({ page }) => {
@@ -89,4 +88,23 @@ test.describe('CronTask E2E Tests', () => {
 
     await expect(page.locator('text=Nenhuma atividade adicionada ainda')).toBeVisible();
   });
+});
+
+test('usar uma sugestão deixa a cópia pronta para iniciar, sem rolar a tela', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 }); // iPhone 13 no Safari
+  await page.goto('http://localhost:5173/');
+  await page.click('button:has-text("Sugestões")');
+  await page.click('button:has-text("Corrida")');
+  await page.click('button:has-text("Usar esta sugestão")');
+
+  await expect(page.locator('text=19 Etapas')).toBeVisible();
+  await expect(page.locator('button:has-text("Iniciar Sequência")')).toBeInViewport({ ratio: 1 });
+
+  const name = page.getByRole('button', { name: 'Ajustar Panturrilha na parede (Esquerdo)' });
+  expect(await name.evaluate((button) => button.parentElement.scrollWidth <= button.parentElement.clientWidth)).toBe(true);
+
+  await page.click('button:has-text("Iniciar Sequência")');
+  await page.click('[aria-label="Pular etapa"]');
+  await expect(page.getByRole('heading', { name: 'Panturrilha na parede (Direito)', level: 1 })).toBeVisible();
+  await expect(page.locator('[aria-label="Pausar"]')).toBeInViewport({ ratio: 1 });
 });

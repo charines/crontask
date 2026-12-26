@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { createSteps, importSteps, readSavedSteps } from './sequence'
+import { changeStep, createSteps, importSteps, readSavedSteps } from './sequence'
 
 const importing = (items) => importSteps(JSON.stringify(items))
 
@@ -139,5 +139,23 @@ describe('montar etapas pelo formulário', () => {
 
   test('sem descanso, ignora os segundos de descanso', () => {
     expect(createSteps({ ...FORM, addRest: false, restDuration: '' }).errors).toEqual([])
+  })
+})
+
+describe('ajustar uma etapa', () => {
+  const REST = { id: '7', name: 'Descanso', durationSeconds: 10, isBreak: true }
+
+  test('muda nome e duração e mantém o resto', () => {
+    expect(changeStep(REST, { name: ' Respirar ', duration: '7.5' })).toEqual({
+      step: { id: '7', name: 'Respirar', durationSeconds: 7.5, isBreak: true },
+      errors: [],
+    })
+  })
+
+  test('recusa nome ou duração inválidos', () => {
+    expect(changeStep(REST, { name: '', duration: '0' })).toEqual({
+      step: REST,
+      errors: ['Etapa: falta o nome e a duração precisa ser um número maior que zero'],
+    })
   })
 })
