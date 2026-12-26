@@ -17,7 +17,7 @@ async function press(name) {
 async function startSession() {
   localStorage.setItem('crontask_activities', JSON.stringify(SEQUENCE))
   render(<App />)
-  await press('Continuar Sequência')
+  await press('Iniciar Minha sequência')
 }
 
 // Faz o papel do aparelho: `held` são os bloqueios que mantêm a tela acesa agora.

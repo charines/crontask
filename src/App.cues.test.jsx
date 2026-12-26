@@ -17,7 +17,7 @@ async function press(name) {
 async function startSession() {
   localStorage.setItem('crontask_activities', JSON.stringify(SEQUENCE))
   render(<App />)
-  await press('Continuar Sequência')
+  await press('Iniciar Minha sequência')
 }
 
 // Faz o papel do alto-falante: anota a frequência de cada bipe e em que segundo saiu.
