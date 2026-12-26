@@ -69,7 +69,7 @@ function nameProblem(name) {
   return null
 }
 
-function durationProblem(value) {
+export function durationProblem(value) {
   if (value === undefined || value === null || value === '') return 'falta a duração'
   const seconds = toSeconds(value)
   if (!Number.isFinite(seconds) || seconds <= 0) return 'a duração precisa ser um número maior que zero'

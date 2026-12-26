@@ -15,19 +15,27 @@ import {
 } from 'lucide-react';
 import Notice from '../components/Notice';
 import { downloadText } from '../download';
+import { durationProblem } from '../sequence/sequence';
+
+function readSetting(key, fallback, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return isValid(value) ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClear, onStart, onBack, onImport, notice, onCloseNotice, damagedCopy, onDiscardCopy }) {
   const [name, setName] = useState('');
   const [duration, setDuration] = useState('');
   const [bothSides, setBothSides] = useState(false);
-  const [addInterval, setAddInterval] = useState(() => {
-    const saved = localStorage.getItem('crontask_add_interval');
-    return saved !== null ? JSON.parse(saved) : true;
-  });
-  const [intervalDuration, setIntervalDuration] = useState(() => {
-    const saved = localStorage.getItem('crontask_interval_duration');
-    return saved !== null ? JSON.parse(saved) : '5';
-  });
+  const [addInterval, setAddInterval] = useState(
+    () => readSetting('crontask_add_interval', true, value => typeof value === 'boolean')
+  );
+  const [intervalDuration, setIntervalDuration] = useState(
+    () => readSetting('crontask_interval_duration', '5', value => durationProblem(value) === null)
+  );
 
   const handleSubmit = (e) => {
     e.preventDefault();
