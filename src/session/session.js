@@ -8,7 +8,7 @@ export function start(steps, now) {
 export function read(session, now) {
   const { steps, index, startedAt } = settle(session, now)
   if (index === steps.length) return { phase: 'completed', secondsLeft: 0, isPaused: false }
-  const secondsLeft = (durationOf(steps, index) - (now - startedAt)) / 1000
+  const secondsLeft = Math.ceil((durationOf(steps, index) - (now - startedAt)) / 1000)
   if (index === PREPARATION) return { phase: 'preparation', secondsLeft, isPaused: false }
   return { phase: 'step', stepIndex: index, secondsLeft, isPaused: false }
 }
