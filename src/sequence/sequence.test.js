@@ -50,4 +50,13 @@ describe('importar uma sequência', () => {
     expect(errors).toEqual([])
     expect(steps).toEqual([{ id: expect.any(String), name: 'Salto', durationSeconds: 1.5 }])
   })
+
+  test('dá a cada etapa um identificador só dela', () => {
+    const { steps } = importing([
+      { id: '1', name: 'A', durationSeconds: 5 },
+      { id: '1', name: 'B', durationSeconds: 5 },
+    ])
+
+    expect(steps[0].id).not.toBe(steps[1].id)
+  })
 })
