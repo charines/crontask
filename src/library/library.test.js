@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { addSequence, markUsed, removeSequence, renameSequence, updateSteps } from './library'
+import { addSequence, markUsed, readLibrary, removeSequence, renameSequence, updateSteps } from './library'
 
 const PRANCHA = { id: 'p', name: 'Prancha', durationSeconds: 30 }
 const SALTO = { id: 's', name: 'Salto', durationSeconds: 10 }
@@ -40,5 +40,26 @@ describe('minhas sequências', () => {
     expect(changed[1].steps).toEqual([SALTO, PRANCHA])
     expect(changed[0].steps).toEqual([PRANCHA])
     expect(LIBRARY[1].steps).toEqual([SALTO])
+  })
+})
+
+describe('ler o que está salvo', () => {
+  test('a sequência do formato antigo vira "Minha sequência"', () => {
+    const { library, errors } = readLibrary(null, '[{"id":"1","name":"Prancha","durationSeconds":30}]')
+
+    expect(library).toMatchObject([{ name: 'Minha sequência', steps: [{ name: 'Prancha', durationSeconds: 30 }] }])
+    expect(errors).toEqual([])
+  })
+
+  test.each([[null], ['[]']])('formato antigo com %j não cria sequência', (legacy) => {
+    expect(readLibrary(null, legacy)).toEqual({ library: [], errors: [] })
+  })
+
+  test('a lista nova vale mais que o formato antigo', () => {
+    const saved = JSON.stringify([{ id: 'x', name: 'Corrida', steps: [SALTO] }])
+
+    const { library } = readLibrary(saved, '[{"name":"Prancha","durationSeconds":30}]')
+
+    expect(library).toMatchObject([{ id: 'x', name: 'Corrida', steps: [{ name: 'Salto', durationSeconds: 10 }] }])
   })
 })
