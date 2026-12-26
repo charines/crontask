@@ -18,6 +18,11 @@ export function skip(session, now) {
   return moveTo(session, Math.min(index + 1, steps.length), now)
 }
 
+export function back(session, now) {
+  const { index } = settle(session, now)
+  return moveTo(session, index, now)
+}
+
 export function read(session, now) {
   const { steps, index, startedAt, pausedAt } = settle(session, now)
   const isPaused = pausedAt !== null
