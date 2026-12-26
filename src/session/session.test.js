@@ -124,4 +124,11 @@ describe('sessão', () => {
     const inPreparation = back(start(SEQUENCE, T0), at(2))
     expect(read(inPreparation, at(2))).toMatchObject({ phase: 'preparation', secondsLeft: 5 })
   })
+
+  test('voltar com a sessão pausada usa o tempo em que ela parou e continua pausado', () => {
+    // Parou com 2 s de agachamento; o tempo pausado não conta para os 3 s.
+    const session = back(pause(start(SEQUENCE, T0), at(47)), at(500))
+
+    expect(read(session, at(600))).toMatchObject({ stepIndex: 1, secondsLeft: 10, isPaused: true })
+  })
 })
