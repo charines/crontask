@@ -84,4 +84,14 @@ describe('sugestões na tela', () => {
 
     expect(screen.getByLabelText('Descanso entre alongamentos')).toHaveValue('10')
   })
+
+  test('cada alongamento aparece com o seu desenho', async () => {
+    render(<App />)
+    await openSuggestion('Quadríceps')
+
+    expect(screen.getAllByRole('img').map((drawing) => drawing.getAttribute('aria-label'))).toEqual([
+      'Desenho: Quadríceps sentado',
+      'Desenho: Quadríceps em pé',
+    ])
+  })
 })
