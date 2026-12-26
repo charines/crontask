@@ -15,7 +15,7 @@ export function resume(session, now) {
 
 export function skip(session, now) {
   const { steps, index } = settle(session, now)
-  return { ...session, index: Math.min(index + 1, steps.length), startedAt: now }
+  return moveTo(session, Math.min(index + 1, steps.length), now)
 }
 
 export function read(session, now) {
@@ -27,6 +27,11 @@ export function read(session, now) {
   const secondsLeft = Math.ceil((durationOf(steps, index) - elapsed) / 1000)
   if (index === PREPARATION) return { phase: 'preparation', secondsLeft, isPaused }
   return { phase: 'step', stepIndex: index, secondsLeft, isPaused }
+}
+
+// Começa a etapa `index` por inteiro, sem tirar a sessão da pausa.
+function moveTo(session, index, now) {
+  return { ...session, index, startedAt: now, pausedAt: session.pausedAt === null ? null : now }
 }
 
 function durationOf(steps, index) {
