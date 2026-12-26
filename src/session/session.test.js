@@ -116,4 +116,12 @@ describe('sessão', () => {
     const inFirst = back(inBreak, at(49))
     expect(read(inFirst, at(49))).toMatchObject({ phase: 'step', stepIndex: 0, secondsLeft: 30 })
   })
+
+  test('voltar na primeira etapa ou na preparação sempre recomeça', () => {
+    const inFirst = back(start(SEQUENCE, T0), at(6))
+    expect(read(inFirst, at(6))).toMatchObject({ phase: 'step', stepIndex: 0, secondsLeft: 30 })
+
+    const inPreparation = back(start(SEQUENCE, T0), at(2))
+    expect(read(inPreparation, at(2))).toMatchObject({ phase: 'preparation', secondsLeft: 5 })
+  })
 })
