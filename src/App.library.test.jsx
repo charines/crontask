@@ -129,4 +129,33 @@ describe('minhas sequências na tela', () => {
     await press('Cancelar')
     expect(screen.getByRole('button', { name: 'Ajustar Costas' })).toBeInTheDocument()
   })
+
+  async function importFile(content, fileName = 'alongamento_da_manha.json') {
+    const file = new File([content], fileName, { type: 'application/json' })
+    await userEvent.upload(screen.getByLabelText('Importar de um arquivo'), file)
+  }
+
+  test('importar acrescenta uma sequência com o nome do arquivo, sem perguntar', async () => {
+    const confirm = vi.spyOn(window, 'confirm')
+    openApp()
+
+    await importFile('[{"name":"Salto","durationSeconds":5}]')
+
+    await waitFor(() => expect(sequenceNames()).toEqual(['Alongamento da manha', 'Corrida', 'Natação']))
+    expect(confirm).not.toHaveBeenCalled()
+  })
+
+  test('arquivo inválido é recusado com aviso; o corrigido tira o aviso', async () => {
+    openApp()
+    await importFile('[{"name":"Salto","durationSeconds":5},{"name":"Corrida"}]')
+
+    const notice = await screen.findByRole('alert')
+    expect(notice).toHaveTextContent('Arquivo não importado')
+    expect(notice).toHaveTextContent('Etapa 2: falta a duração')
+    expect(sequenceNames()).toEqual(['Corrida', 'Natação'])
+
+    await importFile('[{"name":"Salto","durationSeconds":5}]')
+    await waitFor(() => expect(sequenceNames()).toHaveLength(3))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
 })

@@ -3,12 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import App from './App'
 
-const PRANCHA = { id: 'a', name: 'Prancha', durationSeconds: 30 }
-
 const stepNames = () => screen.queryAllByRole('heading', { level: 4 }).map((heading) => heading.textContent)
 
-async function openConfig(savedSteps = []) {
-  localStorage.setItem('crontask_activities', JSON.stringify(savedSteps))
+async function openConfig() {
   render(<App />)
   await openSequence()
 }
@@ -19,59 +16,9 @@ async function openSequence() {
   await screen.findByRole('heading', { name: 'Configurar Sequência' })
 }
 
-async function importFile(content) {
-  const file = new File([content], 'sequencia.json', { type: 'application/json' })
-  await userEvent.upload(screen.getByLabelText('Importar Sequência'), file)
-}
-
 describe('sequência na tela', () => {
   afterEach(() => {
     vi.restoreAllMocks()
-  })
-
-  test('um arquivo inválido é recusado com aviso, e a sequência fica intacta', async () => {
-    await openConfig([PRANCHA])
-
-    await importFile('[{"name":"Salto","durationSeconds":5},{"name":"Corrida"}]')
-
-    const notice = await screen.findByRole('alert')
-    expect(notice).toHaveTextContent('Arquivo não importado')
-    expect(notice).toHaveTextContent('Etapa 2: falta a duração')
-    expect(stepNames()).toEqual(['Prancha'])
-  })
-
-  test('importar o arquivo corrigido tira o aviso e mostra as etapas', async () => {
-    await openConfig()
-    await importFile('{x')
-    expect(await screen.findByRole('alert')).toHaveTextContent('O arquivo não é um JSON válido')
-
-    await importFile('[{"name":"Salto","durationSeconds":5}]')
-
-    await vi.waitFor(() => expect(stepNames()).toEqual(['Salto']))
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-  })
-
-  test('importar por cima de uma sequência pede confirmação, e cancelar não muda nada', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
-    await openConfig([PRANCHA])
-
-    await importFile('[{"name":"Salto","durationSeconds":5}]')
-    await vi.waitFor(() => expect(confirm).toHaveBeenCalledWith('Substituir a sequência atual?'))
-    expect(stepNames()).toEqual(['Prancha'])
-
-    confirm.mockReturnValue(true)
-    await importFile('[{"name":"Salto","durationSeconds":5}]')
-    await vi.waitFor(() => expect(stepNames()).toContain('Salto'))
-  })
-
-  test('com a sequência vazia, importa sem perguntar', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
-    await openConfig()
-
-    await importFile('[{"name":"Salto","durationSeconds":5}]')
-
-    await vi.waitFor(() => expect(stepNames()).toEqual(['Salto']))
-    expect(confirm).not.toHaveBeenCalled()
   })
 
   test('com a sequência salva ilegível, abre com aviso e entrega a cópia', async () => {
