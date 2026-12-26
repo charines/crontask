@@ -85,4 +85,12 @@ describe('sessão', () => {
 
     expect(read(skip(completed, at(51)), at(51))).toMatchObject({ phase: 'completed', secondsLeft: 0 })
   })
+
+  test('pular com a sessão pausada continua pausado, com a etapa nova inteira', () => {
+    const session = skip(pause(start(SEQUENCE, T0), at(15)), at(60))
+    expect(read(session, at(80))).toMatchObject({ stepIndex: 1, secondsLeft: 10, isPaused: true })
+
+    const resumed = resume(session, at(90))
+    expect(read(resumed, at(94))).toMatchObject({ stepIndex: 1, secondsLeft: 6, isPaused: false })
+  })
 })
