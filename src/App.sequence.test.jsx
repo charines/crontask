@@ -113,4 +113,23 @@ describe('sequência na tela', () => {
     expect(screen.getByPlaceholderText('5')).toHaveValue(5)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
+
+  test('formulário com descanso vazio avisa, não cria etapa e mantém o que foi digitado', async () => {
+    await openConfig()
+    await userEvent.type(screen.getByPlaceholderText('Ex: Alongamento Matinal'), 'Salto')
+    await userEvent.type(screen.getByPlaceholderText('30'), '20')
+    await userEvent.clear(screen.getByPlaceholderText('5'))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Adicionar Etapa' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Descanso: falta a duração')
+    expect(stepNames()).toEqual([])
+    expect(screen.getByPlaceholderText('Ex: Alongamento Matinal')).toHaveValue('Salto')
+
+    await userEvent.type(screen.getByPlaceholderText('5'), '10')
+    await userEvent.click(screen.getByRole('button', { name: 'Adicionar Etapa' }))
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(stepNames()).toEqual(['Salto', 'Descanso'])
+  })
 })
