@@ -143,4 +143,16 @@ describe('avisos na tela', () => {
     expect(vibrate).toHaveBeenCalledTimes(3)
     delete navigator.vibrate
   })
+
+  test('se o som não voltar sozinho, um toque na tela o traz de volta', async () => {
+    const speaker = fakeSpeaker()
+    await startSession()
+    await passSeconds(1)
+
+    speaker.silence()
+    fireEvent.click(document.body)
+    for (let second = 0; second < 2; second++) await passSeconds(1)
+
+    expect(speaker.beeps.map(([, frequency]) => frequency)).toEqual([TICK, TICK])
+  })
 })
