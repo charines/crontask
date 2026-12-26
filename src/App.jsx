@@ -181,6 +181,7 @@ export default function App() {
               key="completion"
               stepCount={session.steps.length}
               onRepeat={startSequence}
+              onBack={quitTimer}
             />
           ) : (
             <TimerPage

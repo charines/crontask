@@ -1,8 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { CircleCheck, RotateCcw } from 'lucide-react';
+import { ArrowLeft, CircleCheck, RotateCcw } from 'lucide-react';
 
-export default function CompletionPage({ stepCount, onRepeat }) {
+export default function CompletionPage({ stepCount, onRepeat, onBack }) {
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
@@ -27,6 +27,13 @@ export default function CompletionPage({ stepCount, onRepeat }) {
         >
           <RotateCcw size={24} />
           <span className="text-lg uppercase tracking-wider">Repetir</span>
+        </button>
+        <button
+          onClick={onBack}
+          className="w-full bg-white/5 border border-white/10 text-white font-black py-5 rounded-2xl flex items-center justify-center gap-3 active:scale-[0.98] transition-all"
+        >
+          <ArrowLeft size={24} />
+          <span className="text-lg uppercase tracking-wider">Voltar</span>
         </button>
       </div>
     </motion.div>
