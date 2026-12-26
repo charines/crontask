@@ -1,14 +1,27 @@
 const PREPARATION_MS = 5000
+const PREPARATION = -1
 
 export function start(steps, now) {
-  return { steps, startedAt: now }
+  return { steps, index: PREPARATION, startedAt: now }
 }
 
 export function read(session, now) {
-  const elapsed = now - session.startedAt
-  if (elapsed < PREPARATION_MS) {
-    return { phase: 'preparation', secondsLeft: (PREPARATION_MS - elapsed) / 1000, isPaused: false }
+  const { steps, index, startedAt } = settle(session, now)
+  const secondsLeft = (durationOf(steps, index) - (now - startedAt)) / 1000
+  if (index === PREPARATION) return { phase: 'preparation', secondsLeft, isPaused: false }
+  return { phase: 'step', stepIndex: index, secondsLeft, isPaused: false }
+}
+
+function durationOf(steps, index) {
+  return index === PREPARATION ? PREPARATION_MS : steps[index].durationSeconds * 1000
+}
+
+// Avança pelas etapas que já terminaram até a que está em curso em `now`.
+function settle(session, now) {
+  let { index, startedAt } = session
+  while (now - startedAt >= durationOf(session.steps, index)) {
+    startedAt += durationOf(session.steps, index)
+    index += 1
   }
-  const remaining = session.steps[0].durationSeconds * 1000 - (elapsed - PREPARATION_MS)
-  return { phase: 'step', stepIndex: 0, secondsLeft: remaining / 1000, isPaused: false }
+  return { ...session, index, startedAt }
 }
