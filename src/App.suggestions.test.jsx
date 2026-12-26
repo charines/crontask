@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
 import App from './App'
@@ -55,5 +55,33 @@ describe('sugestões na tela', () => {
     await press('Voltar para a lista')
     await screen.findByRole('heading', { name: 'Minhas sequências' })
     expect(sequenceNames()).toEqual(['Quadríceps 2', 'Quadríceps'])
+  })
+
+  test('o descanso escolhido muda o tempo, vai na cópia e fica lembrado', async () => {
+    const app = render(<App />)
+    await openSuggestion('Quadríceps')
+    const rest = screen.getByLabelText('Descanso entre alongamentos')
+    expect(rest).toHaveValue('10')
+    expect(screen.getByText('2 min')).toBeInTheDocument()
+
+    fireEvent.change(rest, { target: { value: '30' } })
+    expect(screen.getByText('2 min 20 s')).toBeInTheDocument()
+
+    await press('Usar esta sugestão')
+    await screen.findByLabelText('Nome da sequência')
+    expect(screen.getByText('30 segundos', { selector: '.group:nth-child(4) p' })).toBeInTheDocument()
+    app.unmount()
+
+    render(<App />)
+    await openSuggestion('Tronco')
+    expect(screen.getByLabelText('Descanso entre alongamentos')).toHaveValue('30')
+  })
+
+  test.each(['{x', '-5', '61', '"10"', '2.5'])('descanso salvo como %s volta a 10 s', async (saved) => {
+    localStorage.setItem('crontask_suggestion_rest', saved)
+    render(<App />)
+    await openSuggestion('Tronco')
+
+    expect(screen.getByLabelText('Descanso entre alongamentos')).toHaveValue('10')
   })
 })
