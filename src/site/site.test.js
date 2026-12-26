@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { PAGES } from './pages'
 import { renderSite } from './site'
@@ -52,5 +52,26 @@ describe('site gerado', () => {
     expect(html).toContain('<meta name="robots" content="noindex"')
     expect(html).not.toContain('rel="canonical"')
     expect(visibleText(html)).toContain('Página não encontrada')
+  })
+
+  test('o link enviado leva título, descrição e imagem de cada página', () => {
+    const images = new Set()
+    for (const { path, title, description } of PAGES) {
+      const html = files.get(path === '/' ? 'index.html' : `${path.slice(1)}.html`)
+      expect(only(html, /<meta property="og:title" content="(.*?)"/g)).toBe(title)
+      expect(only(html, /<meta property="og:description" content="(.*?)"/g)).toBe(description)
+      expect(only(html, /<meta property="og:url" content="(.*?)"/g)).toBe(`https://crontask.6essh.com.br${path}`)
+      const image = only(html, /<meta property="og:image" content="https:\/\/crontask\.6essh\.com\.br(.*?)"/g)
+      expect(existsSync(`public${image}`), image).toBe(true)
+      images.add(image)
+    }
+    // Uma por sugestão e uma geral.
+    expect(images.size).toBe(15)
+  })
+
+  test('tem ícone para a Tela de Início e deixa dar zoom', () => {
+    const home = files.get('index.html')
+    expect(existsSync(`public${only(home, /<link rel="apple-touch-icon" href="(.*?)"/g)}`)).toBe(true)
+    expect(home).not.toMatch(/user-scalable=no|maximum-scale/)
   })
 })
