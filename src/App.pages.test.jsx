@@ -70,4 +70,20 @@ describe('páginas pelo endereço', () => {
     render(<App />)
     expect(screen.getByRole('heading', { name: 'Tronco', level: 3 })).toBeInTheDocument()
   })
+
+  test('a página Sobre explica o app e sai da tela inicial', async () => {
+    openAt('/')
+    await follow('Sobre o CronTask')
+
+    await title('Sobre o CronTask')
+    expect(window.location.pathname).toBe('/sobre')
+    expect(document.title).toBe('Sobre o CronTask: como funciona')
+    expect(screen.getByText(/grátis e não pede cadastro/)).toBeInTheDocument()
+    expect(screen.getByText(/ficam só no seu aparelho/)).toBeInTheDocument()
+    expect(screen.getByText(/não substituem a orientação de um profissional/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '6ESSH' })).toHaveAttribute('href', 'https://6essh.com.br')
+
+    await press('Voltar para o início')
+    await title('CronTask')
+  })
 })

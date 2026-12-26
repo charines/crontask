@@ -21,6 +21,7 @@ describe('páginas do site', () => {
       '/alongamento/adutores',
       '/alongamento/gluteo-e-lombar',
       '/alongamento/panturrilha',
+      '/sobre',
     ])
   })
 
