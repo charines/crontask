@@ -14,8 +14,9 @@ import {
   Upload
 } from 'lucide-react';
 import Notice from '../components/Notice';
+import { downloadText } from '../download';
 
-export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClear, onStart, onBack, onImport, notice, onCloseNotice }) {
+export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClear, onStart, onBack, onImport, notice, onCloseNotice, damagedCopy, onDiscardCopy }) {
   const [name, setName] = useState('');
   const [duration, setDuration] = useState('');
   const [bothSides, setBothSides] = useState(false);
@@ -42,13 +43,7 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
   };
 
   const handleExport = () => {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(activities, null, 2));
-    const downloadAnchorNode = document.createElement('a');
-    downloadAnchorNode.setAttribute("href", dataStr);
-    downloadAnchorNode.setAttribute("download", "minha_sequencia.json");
-    document.body.appendChild(downloadAnchorNode);
-    downloadAnchorNode.click();
-    downloadAnchorNode.remove();
+    downloadText('minha_sequencia.json', JSON.stringify(activities, null, 2));
   };
 
   const handleImport = async (e) => {
@@ -86,6 +81,15 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
         )}
       </div>
 
+      {damagedCopy && (
+        <Notice
+          title="Etapas salvas descartadas"
+          lines={damagedCopy.errors}
+          action={{ label: 'Baixar cópia', onClick: () => downloadText('copia_descartada.json', damagedCopy.content) }}
+          closeLabel="Descartar cópia"
+          onClose={onDiscardCopy}
+        />
+      )}
       {notice && <Notice {...notice} onClose={onCloseNotice} />}
 
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-40">

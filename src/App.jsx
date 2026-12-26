@@ -5,18 +5,23 @@ import LandingPage from './pages/LandingPage';
 import ConfigPage from './pages/ConfigPage';
 import TimerPage from './pages/TimerPage';
 import CompletionPage from './pages/CompletionPage';
-import { importSteps } from './sequence/sequence';
+import { importSteps, readSavedSteps } from './sequence/sequence';
 import { back, pause, read, resume, skip, start } from './session/session';
 
 const STORAGE_KEY = 'crontask_activities';
 const TICK_MS = 200;
 
+function loadSaved() {
+  const content = localStorage.getItem(STORAGE_KEY);
+  const { steps, errors } = readSavedSteps(content);
+  return { steps, damagedCopy: errors.length > 0 ? { content, errors } : null };
+}
+
 export default function App() {
   const [view, setView] = useState('landing'); // 'landing', 'config' or 'timer'
-  const [activities, setActivities] = useState(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [loaded] = useState(loadSaved);
+  const [activities, setActivities] = useState(loaded.steps);
+  const [damagedCopy, setDamagedCopy] = useState(loaded.damagedCopy);
   const [notice, setNotice] = useState(null);
   const [session, setSession] = useState(null);
   // Hora da última leitura. O tique só a atualiza; quem conta o tempo é a sessão.
@@ -179,6 +184,8 @@ export default function App() {
               onBack={goToLanding}
               onImport={importActivities}
               notice={notice}
+              damagedCopy={damagedCopy}
+              onDiscardCopy={() => setDamagedCopy(null)}
               onCloseNotice={() => setNotice(null)}
             />
           ) : isCompleted ? (
