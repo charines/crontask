@@ -1,3 +1,4 @@
+/* global process */
 import { test, expect } from '@playwright/test';
 
 const APP = 'http://localhost:5173';
