@@ -5,6 +5,7 @@ import LandingPage from './pages/LandingPage';
 import ConfigPage from './pages/ConfigPage';
 import TimerPage from './pages/TimerPage';
 import CompletionPage from './pages/CompletionPage';
+import { importSteps } from './sequence/sequence';
 import { back, pause, read, resume, skip, start } from './session/session';
 
 const STORAGE_KEY = 'crontask_activities';
@@ -16,6 +17,7 @@ export default function App() {
     const saved = localStorage.getItem(STORAGE_KEY);
     return saved ? JSON.parse(saved) : [];
   });
+  const [notice, setNotice] = useState(null);
   const [session, setSession] = useState(null);
   // Hora da última leitura. O tique só a atualiza; quem conta o tempo é a sessão.
   const [now, setNow] = useState(() => Date.now());
@@ -78,14 +80,14 @@ export default function App() {
     setActivities(prev => [...prev, ...list]);
   };
 
-  const importActivities = (newList) => {
-    // Basic validation to ensure newList is an array and has required fields
-    if (Array.isArray(newList)) {
-      setActivities(newList.map(item => ({
-        ...item,
-        id: item.id || `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
-      })));
+  const importActivities = (text) => {
+    const { steps, errors } = importSteps(text);
+    if (errors.length > 0) {
+      setNotice({ title: 'Arquivo não importado', lines: errors });
+      return;
     }
+    setActivities(steps);
+    setNotice(null);
   };
 
   const deleteActivity = (id) => {
@@ -175,6 +177,8 @@ export default function App() {
               onStart={startSequence}
               onBack={goToLanding}
               onImport={importActivities}
+              notice={notice}
+              onCloseNotice={() => setNotice(null)}
             />
           ) : isCompleted ? (
             <CompletionPage

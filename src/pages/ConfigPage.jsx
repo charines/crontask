@@ -13,8 +13,9 @@ import {
   Download,
   Upload
 } from 'lucide-react';
+import Notice from '../components/Notice';
 
-export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClear, onStart, onBack, onImport }) {
+export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClear, onStart, onBack, onImport, notice, onCloseNotice }) {
   const [name, setName] = useState('');
   const [duration, setDuration] = useState('');
   const [bothSides, setBothSides] = useState(false);
@@ -50,20 +51,14 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
     downloadAnchorNode.remove();
   };
 
-  const handleImport = (e) => {
-    const file = e.target.files[0];
+  const handleImport = async (e) => {
+    const input = e.target;
+    const [file] = input.files;
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      try {
-        const json = JSON.parse(event.target.result);
-        onImport(json);
-      } catch {
-        alert("Erro ao ler o arquivo JSON. Certifique-se de que é um formato válido.");
-      }
-    };
-    reader.readAsText(file);
+    onImport(await file.text());
+    // Sem isto, escolher de novo o mesmo arquivo, já corrigido, não faria nada.
+    input.value = '';
   };
 
   const totalTime = Math.round(activities.reduce((acc, curr) => acc + curr.durationSeconds, 0));
@@ -91,6 +86,8 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
         )}
       </div>
 
+      {notice && <Notice {...notice} onClose={onCloseNotice} />}
+
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-40">
         {/* Header Section */}
         <div className="pt-6 pb-2 flex items-end justify-between">
@@ -108,7 +105,7 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
             </button>
             <label className="p-2 bg-primary/10 text-primary border border-primary/20 rounded-lg hover:bg-primary/20 transition-all cursor-pointer">
               <Upload size={20} />
-              <input type="file" accept=".json" onChange={handleImport} className="hidden" />
+              <input type="file" aria-label="Importar Sequência" accept=".json" onChange={handleImport} className="hidden" />
             </label>
           </div>
         </div>
