@@ -11,6 +11,7 @@ import { readSetting } from './settings';
 import { enableSound, playSound } from './sound';
 import { useScreenWakeLock } from './useScreenWakeLock';
 import { useSessionCues } from './useSessionCues';
+import { vibrate } from './vibration';
 
 const STORAGE_KEY = 'crontask_activities';
 const SOUND_KEY = 'crontask_sound';
@@ -50,6 +51,7 @@ export default function App() {
   useScreenWakeLock(isRunning);
   useSessionCues(session, now, cue => {
     if (isSoundOn) playSound(cue);
+    vibrate(cue);
   });
 
   // Precisa vir antes do efeito que grava a sequência por cima dos dados estragados.
