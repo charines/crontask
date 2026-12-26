@@ -78,4 +78,11 @@ describe('sessão', () => {
 
     expect(read(session, at(40))).toMatchObject({ phase: 'step', stepIndex: 2, secondsLeft: 20 })
   })
+
+  test('pular na última etapa conclui, e pular de novo não muda nada', () => {
+    const completed = skip(start(SEQUENCE, T0), at(50))
+    expect(read(completed, at(50))).toMatchObject({ phase: 'completed', secondsLeft: 0 })
+
+    expect(read(skip(completed, at(51)), at(51))).toMatchObject({ phase: 'completed', secondsLeft: 0 })
+  })
 })
