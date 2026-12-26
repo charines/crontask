@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { pause, read, resume, skip, start } from './session'
+import { back, pause, read, resume, skip, start } from './session'
 
 const T0 = 1_000_000
 const at = (seconds) => T0 + seconds * 1000
@@ -100,5 +100,12 @@ describe('sessão', () => {
     steps.length = 0
 
     expect(read(session, at(5))).toMatchObject({ phase: 'step', stepIndex: 0, secondsLeft: 30 })
+  })
+
+  test('voltar com mais de 3 s de etapa reinicia a etapa atual', () => {
+    // O agachamento começa aos 45 s.
+    const session = back(start(SEQUENCE, T0), at(48.1))
+
+    expect(read(session, at(48.1))).toMatchObject({ phase: 'step', stepIndex: 2, secondsLeft: 20 })
   })
 })
