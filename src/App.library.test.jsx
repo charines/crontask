@@ -158,4 +158,23 @@ describe('minhas sequências na tela', () => {
     await waitFor(() => expect(sequenceNames()).toHaveLength(3))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
+
+  test('salvar todas em arquivo e importar de volta recupera tudo', async () => {
+    let downloaded, fileName
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () {
+      downloaded = decodeURIComponent(this.href.slice(this.href.indexOf(',') + 1))
+      fileName = this.download
+    })
+    const app = openApp()
+    expect(screen.getByText('Suas sequências ficam só neste aparelho.')).toBeInTheDocument()
+
+    await press('Salvar todas em arquivo')
+    expect(fileName).toBe('minhas_sequencias.json')
+    app.unmount()
+    localStorage.clear()
+
+    render(<App />)
+    await importFile(downloaded, fileName)
+    await waitFor(() => expect(sequenceNames()).toEqual(['Corrida', 'Natação']))
+  })
 })
