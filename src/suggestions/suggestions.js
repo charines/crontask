@@ -134,23 +134,23 @@ const STRETCHES = new Map(
 export const SUGGESTIONS = [
   {
     kind: 'workout', name: 'Corrida', numbers: [23, 10, 13, 11, 16],
-    headline: 'Alongamento para corrida',
-    description: 'Alongue depois da corrida em menos de 6 minutos: panturrilha, quadril, quadríceps, posterior e glúteo, com desenhos e timer.',
+    headline: 'Alongamento para corrida', searchTitle: 'Alongamento depois da corrida',
+    description: 'Alongue depois da corrida em cerca de 6 minutos, com 10 s de descanso: panturrilha, quadril, quadríceps, posterior e glúteo. Com desenhos e timer.',
   },
   {
     kind: 'workout', name: 'Musculação', numbers: [4, 7, 5, 13, 11, 20],
-    headline: 'Alongamento para musculação',
-    description: 'Alongue depois da musculação em menos de 6 minutos: peitoral, ombros, tronco, quadríceps, posterior e glúteo, com desenhos e timer.',
+    headline: 'Alongamento para musculação', searchTitle: 'Alongamento depois da musculação',
+    description: 'Alongue depois da musculação em cerca de 5 minutos, com 10 s de descanso: peitoral, ombros, tronco, quadríceps, posterior e glúteo. Com desenhos e timer.',
   },
   {
     kind: 'workout', name: 'Natação', numbers: [3, 7, 4, 5, 19, 23],
     headline: 'Alongamento para natação',
-    description: 'Alongue depois da natação em menos de 5 minutos: braços, ombros, costas, tronco e panturrilha, com desenhos e timer.',
+    description: 'Alongue depois da natação em cerca de 5 minutos, com 10 s de descanso: braços, ombros, costas, tronco e panturrilha. Com desenhos e timer.',
   },
   {
     kind: 'workout', name: 'Jiu-jitsu', numbers: [1, 12, 10, 14, 16, 2],
     headline: 'Alongamento para jiu-jitsu',
-    description: 'Alongue depois do jiu-jitsu em menos de 6 minutos: pescoço, adutores, quadril, glúteo e costas, com desenhos e timer.',
+    description: 'Alongue depois do jiu-jitsu em cerca de 6 minutos, com 10 s de descanso: pescoço, adutores, quadril, glúteo e costas. Com desenhos e timer.',
   },
   {
     kind: 'region', name: 'Pescoço', numbers: [1],
@@ -206,6 +206,18 @@ export const SUGGESTIONS = [
 
 export function stretchesOf(suggestion) {
   return suggestion.numbers.map((number) => STRETCHES.get(number))
+}
+
+// As mais parecidas: primeiro as que têm mais alongamentos em comum, depois as do
+// mesmo tipo e, por fim, as vizinhas no catálogo.
+export function relatedTo(suggestion, count = 3) {
+  const position = SUGGESTIONS.indexOf(suggestion)
+  const inCommon = ({ numbers }) => numbers.filter((number) => suggestion.numbers.includes(number)).length
+  const isSameKind = ({ kind }) => Number(kind === suggestion.kind)
+  const distance = (other) => Math.abs(SUGGESTIONS.indexOf(other) - position)
+  return SUGGESTIONS.filter((other) => other !== suggestion)
+    .sort((a, b) => inCommon(b) - inCommon(a) || isSameKind(b) - isSameKind(a) || distance(a) - distance(b))
+    .slice(0, count)
 }
 
 // Etapas novas a cada chamada: quem copia a sugestão pode alterá-las à vontade.

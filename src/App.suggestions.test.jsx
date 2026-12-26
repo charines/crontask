@@ -2,16 +2,19 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
 import App from './App'
+import { SUGGESTIONS } from './suggestions/suggestions'
 
 const press = (name) => userEvent.click(screen.getByRole('button', { name }))
 const follow = async (name) => userEvent.click(await screen.findByRole('link', { name }))
 const stepNames = () => screen.queryAllByRole('heading', { level: 4 }).map((heading) => heading.textContent)
 const sequenceNames = () => screen.queryAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)
 
+const headlineOf = (name) => SUGGESTIONS.find((suggestion) => suggestion.name === name).headline
+
 async function openSuggestion(name) {
   await follow('Sugestões')
   await follow(new RegExp(`^${name}`))
-  await screen.findByRole('heading', { name, level: 1 })
+  await screen.findByRole('heading', { name: headlineOf(name), level: 1 })
 }
 
 describe('sugestões na tela', () => {
@@ -21,7 +24,7 @@ describe('sugestões na tela', () => {
     expect(await screen.findByText('Faça depois do treino')).toBeInTheDocument()
 
     await follow(/^Corrida/)
-    await screen.findByRole('heading', { name: 'Corrida', level: 1 })
+    await screen.findByRole('heading', { name: 'Alongamento para corrida', level: 1 })
 
     expect(screen.getByText('5 min 45 s')).toBeInTheDocument()
     expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([

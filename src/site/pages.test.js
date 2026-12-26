@@ -39,7 +39,7 @@ describe('páginas do site', () => {
       expect(texts.every((text) => text?.length > 20)).toBe(true)
       expect(new Set(texts).size).toBe(PAGES.length)
     }
-    expect(pageAt('/alongamento/corrida').title).toBe('Alongamento para corrida: 5 posições com timer')
+    expect(pageAt('/alongamento/corrida').title).toBe('Alongamento depois da corrida: 5 posições com timer')
     expect(pageAt('/alongamento/posterior-de-coxa').title).toBe('Alongamento de posterior de coxa com timer')
   })
 

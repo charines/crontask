@@ -294,11 +294,12 @@ export default function App() {
           />
         ) : view === 'suggestion' ? (
           <SuggestionPage
-            key="suggestion"
+            key={page.path}
             suggestion={page.suggestion}
             restSeconds={suggestionRest}
             onChangeRest={changeSuggestionRest}
             onUse={() => copySuggestion(page)}
+            onNavigate={goTo}
             onBack={() => goUp('/alongamento')}
           />
         ) : view === 'about' ? (

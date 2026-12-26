@@ -1,5 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
+import { stepsOf } from '../suggestions/suggestions'
+import { totalSeconds } from '../format'
 import { PAGES } from './pages'
 import { renderSite } from './site'
 
@@ -11,7 +13,71 @@ const only = (html, pattern) => {
 }
 const visibleText = (html) => html.replace(/^[\s\S]*<body>/, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ')
 
+const fileOf = (path) => files.get(path === '/' ? 'index.html' : `${path.slice(1)}.html`)
+const linksIn = (html) => [...html.matchAll(/<a href="(\/[^"]*)"/g)].map(([, href]) => href)
+const structuredData = (html) => JSON.parse(only(html, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))['@graph']
+const typesOf = (html) => structuredData(html).map((item) => item['@type'])
+
 describe('site gerado', () => {
+  test('o título principal de cada página diz o que ela oferece', () => {
+    const mainTitle = (path) => only(fileOf(path), /<h1[^>]*>([\s\S]*?)<\/h1>/g).replace(/<[^>]+>/g, '')
+    expect(mainTitle('/')).toBe('CronTask timer de alongamento e treino')
+    expect(mainTitle('/alongamento')).toBe('Alongamentos prontos')
+    for (const { path, suggestion } of PAGES.filter(({ view }) => view === 'suggestion')) {
+      expect(mainTitle(path)).toBe(suggestion.headline)
+    }
+  })
+
+  test('título e descrição cabem no resultado do Google', () => {
+    for (const { title, description } of PAGES) {
+      expect(title.length, title).toBeLessThanOrEqual(60)
+      expect(description.length, description).toBeLessThanOrEqual(155)
+    }
+  })
+
+  test('o tempo prometido na descrição é o da sugestão com 10 s de descanso', () => {
+    for (const { suggestion, description } of PAGES.filter(({ suggestion }) => suggestion?.kind === 'workout')) {
+      const minutes = Math.round(totalSeconds(stepsOf(suggestion, 10)) / 60)
+      expect(description).toContain(`cerca de ${minutes} minutos, com 10 s de descanso`)
+    }
+  })
+
+  test('a página inicial explica o app e leva direto aos treinos', () => {
+    const home = fileOf('/')
+    expect(visibleText(home)).toContain('Escolha um alongamento pronto ou monte a sua sequência.')
+    expect(linksIn(home)).toEqual(
+      expect.arrayContaining(['/alongamento/corrida', '/alongamento/musculacao', '/alongamento/natacao', '/alongamento/jiu-jitsu']),
+    )
+  })
+
+  test('cada sugestão leva à lista e a três outras sugestões', () => {
+    for (const { path } of PAGES.filter(({ view }) => view === 'suggestion')) {
+      const links = linksIn(fileOf(path))
+      const others = links.filter((href) => href.startsWith('/alongamento/') && href !== path)
+      expect(links, path).toContain('/alongamento')
+      expect(new Set(others).size, path).toBe(3)
+    }
+  })
+
+  test('os dados estruturados dizem o que é o app, sem inventar avaliação', () => {
+    const home = structuredData(fileOf('/'))
+    expect(home.map((item) => item['@type'])).toEqual(['Organization', 'WebSite', 'WebApplication'])
+    expect(home[0]).toMatchObject({ name: '6ESSH', url: 'https://6essh.com.br' })
+    expect(home[2]).toMatchObject({ name: 'CronTask', offers: { price: 0, priceCurrency: 'BRL' } })
+    expect(JSON.stringify(home)).not.toMatch(/aggregateRating|review/i)
+    expect(files.get('404.html')).not.toContain('ld+json')
+  })
+
+  test('os dados estruturados trazem o caminho até cada página', () => {
+    for (const { path } of PAGES.slice(1)) expect(typesOf(fileOf(path))).toEqual(['BreadcrumbList'])
+    const [{ itemListElement }] = structuredData(fileOf('/alongamento/corrida'))
+    expect(itemListElement.map(({ position, name, item }) => [position, name, item])).toEqual([
+      [1, 'CronTask', 'https://crontask.6essh.com.br/'],
+      [2, 'Alongamentos prontos', 'https://crontask.6essh.com.br/alongamento'],
+      [3, 'Corrida', 'https://crontask.6essh.com.br/alongamento/corrida'],
+    ])
+  })
+
   test('cada página tem um arquivo com título, descrição e endereço próprios', () => {
     for (const { path, title, description } of PAGES) {
       const html = files.get(path === '/' ? 'index.html' : `${path.slice(1)}.html`)

@@ -5,6 +5,7 @@ import App from './App'
 
 const follow = async (name) => userEvent.click(await screen.findByRole('link', { name }))
 const press = async (name) => userEvent.click(await screen.findByRole('button', { name }))
+const HOME = 'CronTask timer de alongamento e treino'
 const title = (name) => screen.findByRole('heading', { name, level: 1 })
 
 function openAt(path) {
@@ -16,44 +17,62 @@ describe('páginas pelo endereço', () => {
   test('a sugestão abre direto, com o nome, como fazer e o aviso', async () => {
     openAt('/alongamento/corrida')
 
-    expect(await title('Corrida')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Alongamento para corrida' })).toBeInTheDocument()
+    expect(await title('Alongamento para corrida')).toBeInTheDocument()
     expect(screen.getByText(/^Apoie as mãos na parede e estique uma perna atrás/)).toBeInTheDocument()
     expect(screen.getByText(/não substituem a orientação de um profissional/)).toBeInTheDocument()
-    expect(document.title).toBe('Alongamento para corrida: 5 posições com timer')
+    expect(document.title).toBe('Alongamento depois da corrida: 5 posições com timer')
   })
 
   test('navegar muda o endereço, e o voltar do celular funciona', async () => {
     openAt('/')
     await follow('Sugestões')
-    await title('Sugestões')
+    await title('Alongamentos prontos')
     expect(window.location.pathname).toBe('/alongamento')
     await follow(/^Tronco/)
-    await title('Tronco')
+    await title('Alongamento de tronco')
     expect(window.location.pathname).toBe('/alongamento/tronco')
 
     act(() => window.history.back())
-    await title('Sugestões')
+    await title('Alongamentos prontos')
     act(() => window.history.back())
-    await title('CronTask')
+    await title(HOME)
     expect(window.location.pathname).toBe('/')
   })
 
   test('o botão de voltar da tela sobe um nível, mesmo vindo de um link', async () => {
     openAt('/alongamento/tronco')
-    await press('Voltar para as sugestões')
-    await title('Sugestões')
+    await follow('Voltar para as sugestões')
+    await title('Alongamentos prontos')
     expect(window.location.pathname).toBe('/alongamento')
-    await press('Voltar para a lista')
-    await title('CronTask')
+    await follow('Voltar para a lista')
+    await title(HOME)
     expect(window.location.pathname).toBe('/')
+  })
+
+  test('uma sugestão relacionada abre no topo, e o voltar da tela vai para a lista', async () => {
+    openAt('/alongamento/pescoco')
+    const list = (await title('Alongamento de pescoço')).parentElement
+    await follow('Jiu-jitsu')
+    const opened = await title('Alongamento para jiu-jitsu')
+    expect(window.location.pathname).toBe('/alongamento/jiu-jitsu')
+    // Tela nova, e não a mesma já rolada até o fim.
+    expect(opened.parentElement).not.toBe(list)
+    await follow('Voltar para as sugestões')
+    await title('Alongamentos prontos')
+  })
+
+  test('quem já tem sequências vê a lista, sem a apresentação', async () => {
+    localStorage.setItem('crontask_sequences', JSON.stringify([{ id: 's', name: 'Treino A', steps: [{ name: 'Prancha', durationSeconds: 30 }] }]))
+    openAt('/')
+    await title('CronTask')
+    expect(screen.queryByRole('link', { name: 'Corrida' })).not.toBeInTheDocument()
   })
 
   test('endereço desconhecido leva ao início', async () => {
     openAt('/alongamento/xadrez')
     await title('Página não encontrada')
     await follow('Ir para o início')
-    await title('CronTask')
+    await title(HOME)
     expect(window.location.pathname).toBe('/')
   })
 
@@ -83,7 +102,7 @@ describe('páginas pelo endereço', () => {
     expect(screen.getByText(/não substituem a orientação de um profissional/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '6ESSH' })).toHaveAttribute('href', 'https://6essh.com.br')
 
-    await press('Voltar para o início')
-    await title('CronTask')
+    await follow('Voltar para o início')
+    await title(HOME)
   })
 })

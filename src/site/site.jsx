@@ -7,9 +7,8 @@ import NotFoundPage from '../pages/NotFoundPage';
 import SuggestionPage from '../pages/SuggestionPage';
 import SuggestionsPage from '../pages/SuggestionsPage';
 import { DEFAULT_REST_SECONDS } from '../suggestions/suggestions';
-import { NOT_FOUND, PAGES } from './pages';
-
-const ORIGIN = 'https://crontask.6essh.com.br';
+import { NOT_FOUND, ORIGIN, PAGES } from './pages';
+import { structuredDataOf } from './structuredData';
 
 const VIEWS = {
   landing: () => <LandingPage library={[]} />,
@@ -58,7 +57,8 @@ function renderPage(template, page) {
 }
 
 // O endereço oficial e o que aparece quando o link é enviado.
-function publicTags({ path, title, description, image }) {
+function publicTags(page) {
+  const { path, title, description, image } = page;
   const properties = {
     'og:type': 'website',
     'og:site_name': 'CronTask',
@@ -74,6 +74,8 @@ function publicTags({ path, title, description, image }) {
     `<link rel="canonical" href="${ORIGIN}${path}" />`,
     ...Object.entries(properties).map(([name, content]) => `<meta property="${name}" content="${escapeHtml(content)}" />`),
     '<meta name="twitter:card" content="summary_large_image" />',
+    // Sem "<", o texto não consegue fechar a tag antes da hora.
+    `<script type="application/ld+json">${JSON.stringify(structuredDataOf(page)).replace(/</g, '\\u003c')}</script>`,
   ];
 }
 
