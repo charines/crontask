@@ -92,4 +92,15 @@ describe('tela acesa', () => {
     expect(screen.getByRole('heading', { name: 'Sequência concluída!' })).toBeInTheDocument()
     expect(device.isScreenKeptOn()).toBe(false)
   })
+
+  test('volta a ficar acesa depois de bloquear e desbloquear', async () => {
+    const device = fakeDevice()
+    await startSession()
+
+    device.turnScreenOff()
+    fireEvent(document, new Event('visibilitychange'))
+    await passSeconds(0)
+
+    expect(device.isScreenKeptOn()).toBe(true)
+  })
 })
