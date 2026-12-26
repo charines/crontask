@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CronTask: teste de som</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 460px; padding: 20px 16px 60px; background: #102219; color: #fff; font: 17px/1.45 -apple-system, system-ui, sans-serif; }
+  h1 { font-size: 24px; margin: 0 0 6px; } h2 { font-size: 19px; margin: 34px 0 6px; }
+  p { margin: 6px 0; color: #b9c9c1; }
+  .card { margin-top: 14px; padding: 14px; border: 1px solid #ffffff22; border-radius: 14px; background: #ffffff0a; }
+  button { font: inherit; font-weight: 600; color: #fff; background: #ffffff14; border: 1px solid #ffffff2e; border-radius: 10px; min-height: 48px; padding: 8px 12px; }
+  .go { width: 100%; background: #11d473; color: #102219; border-color: #11d473; }
+  .row { display: flex; gap: 8px; margin-top: 8px; } .row button { flex: 1; }
+  button[aria-pressed=true] { background: #11d47333; border-color: #11d473; }
+  .q { margin-top: 12px; color: #fff; } .state { font-size: 15px; min-height: 22px; }
+  textarea { width: 100%; height: 210px; margin-top: 10px; padding: 10px; border-radius: 10px; border: 1px solid #ffffff2e; background: #0a0f0d; color: #fff; font: 14px/1.4 ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<h1>Teste de som</h1>
+<p>Coloque uma música para tocar em outro app, com volume médio, e volte aqui.</p>
+
+<h2>1. Os três sons</h2>
+<p>Toque nos três com a chave de silencioso <b>desligada</b>. Depois ligue a chave, marque abaixo e repita. Cada um faz 3 bipes curtos e 1 longo. Se a música parar, coloque de novo antes do próximo.</p>
+<p class="q">A chave de silencioso está:</p>
+<div class="row" id="situation">
+  <button data-v="desligada" aria-pressed="true">Desligada</button>
+  <button data-v="ligada" aria-pressed="false">Ligada</button>
+</div>
+<div id="modes"></div>
+
+<h2>2. Tela acesa e volta do bloqueio</h2>
+<p>Este bipa a cada 4 segundos. Espere mais tempo do que o celular leva para apagar a tela. Depois bloqueie no botão, espere uns 10 segundos e desbloqueie.</p>
+<div class="card">
+  <button class="go" id="long">Começar</button>
+  <p class="state" id="longState"></p>
+  <div id="longQuestions"></div>
+</div>
+
+<h2>3. Resultado</h2>
+<p>Copie e cole na conversa com o Claude.</p>
+<button class="go" id="copy">Copiar resultado</button>
+<textarea id="out" readonly aria-label="Resultado"></textarea>
+
+<script>
+const $ = (id) => document.getElementById(id)
+const MODES = {
+  A: { name: 'Som A', session: 'ambient', tag: false },
+  B: { name: 'Som B', session: 'transient', tag: false },
+  C: { name: 'Som C', session: 'playback', tag: true },
+}
+const answers = {}, log = []
+let situation = 'desligada'
+
+// ---------- som
+function wav(seconds, hz) {
+  const rate = 22050, n = Math.floor(rate * seconds), v = new DataView(new ArrayBuffer(44 + n * 2))
+  const s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)))
+  s(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true)
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true)
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, n * 2, true)
+  for (let i = 0; i < n; i++) {
+    const fade = Math.min(1, i / 200, (n - i) / 200)
+    v.setInt16(44 + i * 2, Math.sin(2 * Math.PI * hz * i / rate) * fade * 0.6 * 32767, true)
+  }
+  return URL.createObjectURL(new Blob([v], { type: 'audio/wav' }))
+}
+const SHORT = [0.12, 880], LONG = [0.5, 1320]
+let ctx = null, tags = null
+
+function prepare(mode) {
+  try { if (navigator.audioSession) navigator.audioSession.type = mode.session } catch (e) { note('audioSession: ' + e.message) }
+  if (mode.tag) {
+    tags = tags || { short: new Audio(wav(...SHORT)), long: new Audio(wav(...LONG)) }
+    // O toque libera os dois elementos para tocarem depois, pelo temporizador.
+    for (const a of [tags.short, tags.long]) { a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false }).catch((e) => { a.muted = false; note('liberar: ' + e.name) }) }
+    return
+  }
+  if (ctx) ctx.close().catch(() => {})
+  ctx = new (window.AudioContext || window.webkitAudioContext)()
+  ctx.resume().catch((e) => note('resume: ' + e.name))
+}
+function beep(mode, isLong) {
+  if (mode.tag) {
+    const a = isLong ? tags.long : tags.short
+    a.currentTime = 0
+    a.play().catch((e) => note('tocar: ' + e.name))
+    return
+  }
+  const [seconds, hz] = isLong ? LONG : SHORT, t = ctx.currentTime + 0.01
+  const osc = ctx.createOscillator(), gain = ctx.createGain()
+  osc.frequency.value = hz
+  gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(0.6, t + 0.01)
+  gain.gain.setValueAtTime(0.6, t + seconds - 0.02); gain.gain.linearRampToValueAtTime(0, t + seconds)
+  osc.connect(gain).connect(ctx.destination); osc.start(t); osc.stop(t + seconds)
+}
+
+// ---------- perguntas
+function question(box, key, text, options) {
+  const p = document.createElement('p'); p.className = 'q'; p.textContent = text
+  const row = document.createElement('div'); row.className = 'row'
+  for (const option of options) {
+    const b = document.createElement('button'); b.textContent = option
+    b.setAttribute('aria-pressed', answers[key] === option)
+    b.onclick = () => { answers[key] = option; for (const o of row.children) o.setAttribute('aria-pressed', o === b); report() }
+    row.append(b)
+  }
+  box.append(p, row)
+}
+let timers = []
+function drawModes() {
+  $('modes').replaceChildren()
+  for (const [id, mode] of Object.entries(MODES)) {
+    const card = document.createElement('div'); card.className = 'card'
+    const go = document.createElement('button'); go.className = 'go'; go.textContent = 'Tocar ' + mode.name
+    go.onclick = () => {
+      stopLong(); timers.forEach(clearTimeout)
+      prepare(mode)
+      timers = [1000, 2000, 3000, 4000].map((ms, i) => setTimeout(() => beep(mode, i === 3), ms))
+    }
+    card.append(go)
+    const key = `${id}, chave ${situation}`
+    question(card, key + ', bipe', 'Ouviu os bipes?', ['Sim', 'Baixo', 'Não'])
+    question(card, key + ', música', 'E a música?', ['Continuou', 'Baixou', 'Parou'])
+    $('modes').append(card)
+  }
+}
+for (const b of $('situation').children) b.onclick = () => {
+  situation = b.dataset.v
+  for (const o of $('situation').children) o.setAttribute('aria-pressed', o === b)
+  drawModes()
+}
+
+// ---------- teste longo
+let long = null, lock = null, count = 0
+async function keepAwake() {
+  if (!('wakeLock' in navigator)) return note('tela acesa: sem suporte')
+  try { lock = await navigator.wakeLock.request('screen'); note('tela acesa: ligada') } catch (e) { note('tela acesa: ' + e.name) }
+}
+function best() {
+  const heard = (id) => answers[`${id}, chave desligada, bipe`] === 'Sim' && answers[`${id}, chave desligada, música`] !== 'Parou'
+  return ['B', 'A', 'C'].find(heard) || 'B'
+}
+$('long').onclick = () => {
+  if (long) return stopLong()
+  timers.forEach(clearTimeout)
+  const id = best(), mode = MODES[id]
+  prepare(mode); keepAwake(); count = 0; note('teste longo com ' + mode.name)
+  $('long').textContent = 'Parar'
+  const tick = () => { beep(mode, false); $('longState').textContent = `${mode.name}: bipe ${++count}` + (mode.tag ? '' : ` (áudio: ${ctx.state})`) }
+  long = { mode, timer: setInterval(tick, 4000) }
+}
+function stopLong() {
+  if (!long) return
+  clearInterval(long.timer); long = null; $('long').textContent = 'Começar'
+  if (lock) lock.release().catch(() => {}); lock = null
+}
+document.addEventListener('visibilitychange', () => {
+  if (!long) return
+  note(document.visibilityState === 'visible' ? 'voltou' + (long.mode.tag ? '' : ', áudio ' + ctx.state) : 'saiu')
+  if (document.visibilityState !== 'visible') return
+  keepAwake()
+  if (!long.mode.tag) ctx.resume().then(() => note('áudio depois de voltar: ' + ctx.state)).catch((e) => note('resume na volta: ' + e.name))
+})
+question($('longQuestions'), 'tela', 'A tela ficou acesa sozinha?', ['Sim', 'Não'])
+question($('longQuestions'), 'volta do bloqueio', 'O bipe voltou depois de desbloquear?', ['Sim', 'Não'])
+
+// ---------- resultado
+function note(text) { log.push(`${new Date().toLocaleTimeString('pt-BR')} ${text}`); report() }
+function report() {
+  $('out').value = ['TESTE DE SOM CRONTASK', navigator.userAgent,
+    `audioSession: ${'audioSession' in navigator} | wakeLock: ${'wakeLock' in navigator} | vibrate: ${'vibrate' in navigator}`, '',
+    ...Object.entries(answers).map(([k, v]) => `${k}: ${v}`), '', ...log.slice(-25)].join('\n')
+}
+$('copy').onclick = async () => {
+  report()
+  try { await navigator.clipboard.writeText($('out').value); $('copy').textContent = 'Copiado' }
+  catch { $('out').focus(); $('out').select(); $('copy').textContent = 'Copie o texto abaixo' }
+  setTimeout(() => { $('copy').textContent = 'Copiar resultado' }, 2500)
+}
+drawModes(); report()
+</script>
+</body>
+</html>
