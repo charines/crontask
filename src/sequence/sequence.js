@@ -20,6 +20,16 @@ export function readSavedSteps(text) {
   return checkSteps(items)
 }
 
+export function createSteps({ name, duration, bothSides, addRest, restDuration }) {
+  const names = bothSides ? [`${name.trim()} (Direito)`, `${name.trim()} (Esquerdo)`] : [name]
+  const steps = names.flatMap((activityName) => {
+    const activity = toStep({ name: activityName, durationSeconds: duration })
+    if (!addRest) return [activity]
+    return [activity, toStep({ name: 'Descanso', durationSeconds: restDuration, isBreak: true })]
+  })
+  return { steps, errors: [] }
+}
+
 // Separa as etapas válidas dos erros; quem chama decide se aproveita as válidas.
 function checkSteps(items) {
   const steps = []
