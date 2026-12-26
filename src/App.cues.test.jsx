@@ -129,4 +129,18 @@ describe('avisos na tela', () => {
 
     expect(screen.getByRole('button', { name: 'Desligar som' })).toBeInTheDocument()
   })
+
+  test('vibra na troca e na conclusão, mesmo com o som desligado', async () => {
+    localStorage.setItem('crontask_sound', 'false')
+    const vibrate = vi.fn()
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true })
+    await startSession()
+
+    for (let second = 0; second < 6; second++) await passSeconds(1)
+    expect(vibrate).toHaveBeenCalledTimes(1)
+
+    for (let second = 0; second < 14; second++) await passSeconds(1)
+    expect(vibrate).toHaveBeenCalledTimes(3)
+    delete navigator.vibrate
+  })
 })
