@@ -1,9 +1,9 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Clock, Plus } from 'lucide-react';
+import { Clock, Plus, Sparkles } from 'lucide-react';
 import SequenceCard from '../components/SequenceCard';
 
-export default function LandingPage({ library, notices, onStart, onEdit, onDelete, onCreate }) {
+export default function LandingPage({ library, notices, onStart, onEdit, onDelete, onCreate, onSuggestions }) {
   const hasSequences = library.length > 0;
 
   return (
@@ -54,6 +54,15 @@ export default function LandingPage({ library, notices, onStart, onEdit, onDelet
       )}
 
       <div className="w-full space-y-4 z-10 px-4 pt-8 pb-10">
+        <button
+          onClick={onSuggestions}
+          className={`w-full font-black py-5 rounded-2xl flex items-center justify-center gap-3 active:scale-[0.98] transition-all ${
+            hasSequences ? 'bg-white/5 border border-white/10 text-white' : 'bg-primary text-background-dark'
+          }`}
+        >
+          <Sparkles size={24} />
+          <span className="text-lg uppercase tracking-wider">Sugestões</span>
+        </button>
         <button
           onClick={onCreate}
           className="w-full bg-white/5 border border-white/10 text-white font-black py-5 rounded-2xl flex items-center justify-center gap-3 active:scale-[0.98] transition-all"

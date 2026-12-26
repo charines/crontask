@@ -1,0 +1,47 @@
+import React from 'react';
+import { motion } from 'framer-motion';
+import { Copy } from 'lucide-react';
+import PageHeader from '../components/PageHeader';
+import { formatDuration, totalSeconds } from '../format';
+import { stepsOf, stretchesOf } from '../suggestions/suggestions';
+
+export default function SuggestionPage({ suggestion, restSeconds, onUse, onBack }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -20 }}
+      className="flex-1 flex flex-col bg-background-dark"
+    >
+      <PageHeader title={suggestion.name} backLabel="Voltar para as sugestões" onBack={onBack} />
+
+      <div className="flex-1 px-4 pt-6 pb-48">
+        <p className="text-slate-300">Alongue até sentir uma leve tensão, sem dor.</p>
+        <ol className="mt-5 divide-y divide-white/10 border-y border-white/10">
+          {stretchesOf(suggestion).map(({ number, name, seconds, bothSides }) => (
+            <li key={number} className="flex items-baseline justify-between gap-4 py-3">
+              <span className="font-semibold text-white">{name}</span>
+              <span className="text-sm text-slate-400 whitespace-nowrap">
+                {seconds} s{bothSides && ' de cada lado'}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="absolute bottom-0 left-0 w-full p-6 pb-10 bg-background-dark/95 border-t border-white/10 backdrop-blur-md">
+        <div className="flex items-center justify-between mb-4 px-1">
+          <span className="text-sm font-medium text-slate-400">Tempo total</span>
+          <span className="text-base font-bold text-primary">{formatDuration(totalSeconds(stepsOf(suggestion, restSeconds)))}</span>
+        </div>
+        <button
+          onClick={onUse}
+          className="w-full bg-primary hover:bg-primary/90 text-background-dark font-black py-4 rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-all text-lg"
+        >
+          <Copy size={22} />
+          <span>Usar esta sugestão</span>
+        </button>
+      </div>
+    </motion.div>
+  );
+}

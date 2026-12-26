@@ -5,6 +5,8 @@ import LandingPage from './pages/LandingPage';
 import ConfigPage from './pages/ConfigPage';
 import TimerPage from './pages/TimerPage';
 import CompletionPage from './pages/CompletionPage';
+import SuggestionPage from './pages/SuggestionPage';
+import SuggestionsPage from './pages/SuggestionsPage';
 import Notice from './components/Notice';
 import { downloadText } from './download';
 import {
@@ -20,6 +22,7 @@ import { createSteps, importSteps } from './sequence/sequence';
 import { back, pause, read, resume, skip, start } from './session/session';
 import { readSetting } from './settings';
 import { enableSound, playSound } from './sound';
+import { stepsOf } from './suggestions/suggestions';
 import { useScreenWakeLock } from './useScreenWakeLock';
 import { useSessionCues } from './useSessionCues';
 import { vibrate } from './vibration';
@@ -29,6 +32,7 @@ const LIBRARY_KEY = 'crontask_sequences';
 const LEGACY_KEY = 'crontask_activities';
 const SOUND_KEY = 'crontask_sound';
 const DAMAGED_COPY_KEY = 'crontask_damaged_copy';
+const SUGGESTION_REST_SECONDS = 10;
 const TICK_MS = 200;
 
 function loadSaved() {
@@ -48,10 +52,11 @@ function loadDamagedCopy() {
 }
 
 export default function App() {
-  const [view, setView] = useState('landing'); // 'landing', 'config' or 'timer'
+  const [view, setView] = useState('landing'); // 'landing', 'suggestions', 'suggestion', 'config' or 'timer'
   const [loaded] = useState(loadSaved);
   const [library, setLibrary] = useState(loaded.library);
   const [openId, setOpenId] = useState(null);
+  const [suggestion, setSuggestion] = useState(null);
   const [damagedCopy, setDamagedCopy] = useState(loaded.damagedCopy);
   const [isSoundOn, setIsSoundOn] = useState(() => readSetting(SOUND_KEY, true, value => typeof value === 'boolean'));
   const [notice, setNotice] = useState(null);
@@ -164,10 +169,15 @@ export default function App() {
     setView('config');
   };
 
-  const createSequence = () => {
-    const changed = addSequence(library, { name: DEFAULT_NAME, steps: [] });
+  const addAndOpen = (sequence) => {
+    const changed = addSequence(library, sequence);
     setLibrary(changed);
     editSequence(changed[0].id);
+  };
+
+  const openSuggestion = (chosen) => {
+    setSuggestion(chosen);
+    setView('suggestion');
   };
 
   const deleteSequence = (id) => {
@@ -216,7 +226,23 @@ export default function App() {
               onStart={startSequence}
               onEdit={editSequence}
               onDelete={deleteSequence}
-              onCreate={createSequence}
+              onCreate={() => addAndOpen({ name: DEFAULT_NAME, steps: [] })}
+              onSuggestions={() => setView('suggestions')}
+            />
+          ) : view === 'suggestions' ? (
+            <SuggestionsPage
+              key="suggestions"
+              restSeconds={SUGGESTION_REST_SECONDS}
+              onOpen={openSuggestion}
+              onBack={goToList}
+            />
+          ) : view === 'suggestion' ? (
+            <SuggestionPage
+              key="suggestion"
+              suggestion={suggestion}
+              restSeconds={SUGGESTION_REST_SECONDS}
+              onUse={() => addAndOpen({ name: suggestion.name, steps: stepsOf(suggestion, SUGGESTION_REST_SECONDS) })}
+              onBack={() => setView('suggestions')}
             />
           ) : view === 'config' ? (
             <ConfigPage
