@@ -1,0 +1,55 @@
+import { SUGGESTIONS } from '../suggestions/suggestions'
+
+const HOME = {
+  path: '/',
+  view: 'landing',
+  title: 'CronTask: timer de alongamento e treino grátis',
+  description:
+    'Escolha um alongamento pronto ou monte a sua sequência. O timer conduz cada etapa, com desenhos e avisos sonoros. Grátis e sem cadastro.',
+}
+
+const SUGGESTION_LIST = {
+  path: '/alongamento',
+  view: 'suggestions',
+  title: 'Alongamentos prontos com timer, por treino e por região',
+  description:
+    'Alongamentos para corrida, musculação, natação e jiu-jitsu, e para 10 regiões do corpo, com desenhos e timer. Grátis e sem cadastro.',
+}
+
+export const NOT_FOUND = {
+  path: null,
+  view: 'notFound',
+  title: 'Página não encontrada | CronTask',
+  description: 'Este endereço não existe no CronTask.',
+}
+
+// As páginas públicas, com endereço próprio. Editar e treinar não têm.
+export const PAGES = [HOME, SUGGESTION_LIST, ...SUGGESTIONS.map(suggestionPage)]
+
+export function pageAt(pathname) {
+  const path = pathname.replace(/\/+$/, '') || '/'
+  return PAGES.find((page) => page.path === path) ?? NOT_FOUND
+}
+
+export function pathOf(suggestion) {
+  return `${SUGGESTION_LIST.path}/${slugOf(suggestion.name)}`
+}
+
+function suggestionPage(suggestion) {
+  const { kind, headline, description, numbers } = suggestion
+  return {
+    path: pathOf(suggestion),
+    view: 'suggestion',
+    suggestion,
+    title: kind === 'workout' ? `${headline}: ${numbers.length} posições com timer` : `${headline} com timer`,
+    description,
+  }
+}
+
+function slugOf(name) {
+  return name
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+}
