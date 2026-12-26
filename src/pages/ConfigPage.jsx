@@ -18,7 +18,8 @@ import { downloadText } from '../download';
 import { readSetting } from '../settings';
 import { durationProblem, MAX_NAME_LENGTH } from '../sequence/sequence';
 
-export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClear, onStart, onBack, onImport, notice, onCloseNotice, damagedCopy, onDiscardCopy }) {
+export default function ConfigPage({ sequenceName, onRename, activities, onAdd, onDelete, onMove, onClear, onStart, onBack, onImport, notice, onCloseNotice }) {
+  const [sequenceDraft, setSequenceDraft] = useState(sequenceName);
   const [name, setName] = useState('');
   const [duration, setDuration] = useState('');
   const [bothSides, setBothSides] = useState(false);
@@ -68,7 +69,7 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
     >
       {/* Top Navigation */}
       <div className="flex items-center p-4 border-b border-white/10 shrink-0">
-        <button onClick={onBack} className="p-2 -ml-2 rounded-full hover:bg-primary/10 transition-colors">
+        <button onClick={onBack} aria-label="Voltar para a lista" className="p-2 -ml-2 rounded-full hover:bg-primary/10 transition-colors">
           <ArrowLeft size={24} />
         </button>
         <h1 className="text-lg font-bold ml-2">Configurar Sequência</h1>
@@ -82,18 +83,25 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
         )}
       </div>
 
-      {damagedCopy && (
-        <Notice
-          title="Etapas salvas descartadas"
-          lines={damagedCopy.errors}
-          action={{ label: 'Baixar cópia', onClick: () => downloadText('copia_descartada.json', damagedCopy.content) }}
-          closeLabel="Descartar cópia"
-          onClose={onDiscardCopy}
-        />
-      )}
       {notice && <Notice {...notice} onClose={onCloseNotice} />}
 
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-40">
+        <div className="flex flex-col gap-2 pt-6">
+          <label htmlFor="sequence-name" className="text-sm font-semibold text-slate-300">Nome da sequência</label>
+          <input
+            id="sequence-name"
+            className="w-full rounded-lg border border-primary/20 bg-primary/5 text-white font-bold focus:border-primary focus:ring-1 focus:ring-primary h-12 px-4 transition-all outline-none"
+            maxLength={60}
+            type="text"
+            value={sequenceDraft}
+            onChange={(e) => {
+              setSequenceDraft(e.target.value);
+              onRename(e.target.value);
+            }}
+            onBlur={() => setSequenceDraft(sequenceName)}
+          />
+        </div>
+
         {/* Header Section */}
         <div className="pt-6 pb-2 flex items-end justify-between">
           <div>

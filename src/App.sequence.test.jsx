@@ -14,7 +14,8 @@ async function openConfig(savedSteps = []) {
 }
 
 async function openSequence() {
-  await userEvent.click(screen.getByRole('button', { name: /Editar Minha sequência|Criar a minha/ }))
+  const edit = screen.queryByRole('button', { name: 'Editar Minha sequência' })
+  await userEvent.click(edit ?? screen.getByRole('button', { name: 'Criar a minha' }))
   await screen.findByRole('heading', { name: 'Configurar Sequência' })
 }
 

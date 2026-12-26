@@ -5,7 +5,7 @@ test.describe('CronTask E2E Tests', () => {
     // Navigate to the app (assuming it's running on dev server)
     await page.goto('http://localhost:5173/');
     // App now opens on LandingPage; navigate to ConfigPage first.
-    await page.click('button:has-text("Começar Agora")');
+    await page.click('button:has-text("Criar a minha")');
     // Disable the automatic rest feature so activity counts
     // in this suite match one activity added = one entry in the list.
     await page.click('text=Adicionar descanso');
@@ -53,9 +53,9 @@ test.describe('CronTask E2E Tests', () => {
     // 9. Wait for completion
     await expect(page.locator('text=Sequência concluída!')).toBeVisible({ timeout: 10000 });
 
-    // 10. Go back to config screen
+    // 10. Go back to the list
     await page.click('button:has-text("Voltar")');
-    await expect(page.locator('text=Configurar Sequência')).toBeVisible();
+    await expect(page.locator('text=Minhas sequências')).toBeVisible();
   });
 
   test('should persist data in localStorage', async ({ page }) => {
@@ -65,9 +65,8 @@ test.describe('CronTask E2E Tests', () => {
 
     // Reload page
     await page.reload();
-    // Reload resets the view state to LandingPage; navigate back to
-    // ConfigPage (activities persisted, so the button reads "Configurar Nova").
-    await page.click('button:has-text("Configurar Nova")');
+    // Reload goes back to the list; open the saved sequence.
+    await page.click('[aria-label="Editar Minha sequência"]');
 
     // Verify it's still there
     await expect(page.locator('text=Tarefa Persistente')).toBeVisible();

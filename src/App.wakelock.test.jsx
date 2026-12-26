@@ -52,6 +52,7 @@ describe('tela acesa', () => {
   test('fica acesa da preparação ao descanso, e só durante a sessão', async () => {
     const device = fakeDevice()
     render(<App />).unmount()
+    localStorage.clear()
     expect(device.isScreenKeptOn()).toBe(false)
 
     await startSession()

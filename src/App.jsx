@@ -5,7 +5,18 @@ import LandingPage from './pages/LandingPage';
 import ConfigPage from './pages/ConfigPage';
 import TimerPage from './pages/TimerPage';
 import CompletionPage from './pages/CompletionPage';
-import { createSteps, importSteps, readSavedSteps } from './sequence/sequence';
+import Notice from './components/Notice';
+import { downloadText } from './download';
+import {
+  addSequence,
+  DEFAULT_NAME,
+  markUsed,
+  readLibrary,
+  removeSequence,
+  renameSequence,
+  updateSteps
+} from './library/library';
+import { createSteps, importSteps } from './sequence/sequence';
 import { back, pause, read, resume, skip, start } from './session/session';
 import { readSetting } from './settings';
 import { enableSound, playSound } from './sound';
@@ -13,15 +24,18 @@ import { useScreenWakeLock } from './useScreenWakeLock';
 import { useSessionCues } from './useSessionCues';
 import { vibrate } from './vibration';
 
-const STORAGE_KEY = 'crontask_activities';
+const LIBRARY_KEY = 'crontask_sequences';
+// Sequência única das versões anteriores, levada para a lista ao abrir.
+const LEGACY_KEY = 'crontask_activities';
 const SOUND_KEY = 'crontask_sound';
 const DAMAGED_COPY_KEY = 'crontask_damaged_copy';
 const TICK_MS = 200;
 
 function loadSaved() {
-  const content = localStorage.getItem(STORAGE_KEY);
-  const { steps, errors } = readSavedSteps(content);
-  return { steps, damagedCopy: errors.length > 0 ? { content, errors } : loadDamagedCopy() };
+  const saved = localStorage.getItem(LIBRARY_KEY);
+  const legacy = localStorage.getItem(LEGACY_KEY);
+  const { library, errors } = readLibrary(saved, legacy);
+  return { library, damagedCopy: errors.length > 0 ? { content: saved ?? legacy, errors } : loadDamagedCopy() };
 }
 
 function loadDamagedCopy() {
@@ -36,13 +50,18 @@ function loadDamagedCopy() {
 export default function App() {
   const [view, setView] = useState('landing'); // 'landing', 'config' or 'timer'
   const [loaded] = useState(loadSaved);
-  const [activities, setActivities] = useState(loaded.steps);
+  const [library, setLibrary] = useState(loaded.library);
+  const [openId, setOpenId] = useState(null);
   const [damagedCopy, setDamagedCopy] = useState(loaded.damagedCopy);
   const [isSoundOn, setIsSoundOn] = useState(() => readSetting(SOUND_KEY, true, value => typeof value === 'boolean'));
   const [notice, setNotice] = useState(null);
   const [session, setSession] = useState(null);
   // Hora da última leitura. O tique só a atualiza; quem conta o tempo é a sessão.
   const [now, setNow] = useState(() => Date.now());
+
+  const openSequence = library.find(sequence => sequence.id === openId);
+  const activities = openSequence?.steps ?? [];
+  const setActivities = (update) => setLibrary(current => updateSteps(current, openId, update));
 
   const reading = session && read(session, now);
   const isCompleted = reading?.phase === 'completed';
@@ -54,15 +73,17 @@ export default function App() {
     vibrate(cue);
   });
 
-  // Precisa vir antes do efeito que grava a sequência por cima dos dados estragados.
+  // Precisa vir antes do efeito que grava a lista por cima dos dados estragados.
   useEffect(() => {
     if (damagedCopy) localStorage.setItem(DAMAGED_COPY_KEY, JSON.stringify(damagedCopy));
     else localStorage.removeItem(DAMAGED_COPY_KEY);
   }, [damagedCopy]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(activities));
-  }, [activities]);
+    localStorage.setItem(LIBRARY_KEY, JSON.stringify(library));
+    // Só depois de a lista estar gravada.
+    localStorage.removeItem(LEGACY_KEY);
+  }, [library]);
 
   const addSteps = (form) => {
     const { steps, errors } = createSteps(form);
@@ -83,11 +104,11 @@ export default function App() {
     }
     setNotice(null);
     if (activities.length > 0 && !window.confirm('Substituir a sequência atual?')) return;
-    setActivities(steps);
+    setActivities(() => steps);
   };
 
   const deleteActivity = (id) => {
-    setActivities(activities.filter(a => a.id !== id));
+    setActivities(steps => steps.filter(a => a.id !== id));
   };
 
   const moveActivity = (id, direction) => {
@@ -99,12 +120,12 @@ export default function App() {
     const newActivities = [...activities];
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
     [newActivities[index], newActivities[targetIndex]] = [newActivities[targetIndex], newActivities[index]];
-    setActivities(newActivities);
+    setActivities(() => newActivities);
   };
 
   const clearAll = () => {
     if (window.confirm('Limpar todas as etapas?')) {
-      setActivities([]);
+      setActivities(() => []);
     }
   };
 
@@ -115,11 +136,14 @@ export default function App() {
     setNow(clickedAt);
   };
 
-  const startSequence = () => {
-    if (activities.length === 0) return;
+  const startSequence = (id) => {
+    const { steps } = library.find(sequence => sequence.id === id);
+    if (steps.length === 0) return;
     if (isSoundOn) enableSound();
     const startedAt = Date.now();
-    setSession(start(activities, startedAt));
+    setLibrary(current => markUsed(current, id));
+    setOpenId(id);
+    setSession(start(steps, startedAt));
     setNow(startedAt);
     setView('timer');
   };
@@ -134,17 +158,31 @@ export default function App() {
     setIsSoundOn(!isSoundOn);
   };
 
-  const goToConfig = () => {
+  const editSequence = (id) => {
+    setNotice(null);
+    setOpenId(id);
     setView('config');
   };
 
-  const goToLanding = () => {
-    setView('landing');
+  const createSequence = () => {
+    const changed = addSequence(library, { name: DEFAULT_NAME, steps: [] });
+    setLibrary(changed);
+    editSequence(changed[0].id);
   };
 
-  const quitTimer = () => {
+  const deleteSequence = (id) => {
+    const { name } = library.find(sequence => sequence.id === id);
+    if (window.confirm(`Apagar a sequência "${name}"?`)) {
+      setLibrary(current => removeSequence(current, id));
+    }
+  };
+
+  const goToList = () => {
+    setNotice(null);
     setSession(null);
-    setView('config');
+    // Uma sequência aberta e deixada sem etapas não vira item da lista.
+    setLibrary(current => current.filter(sequence => sequence.steps.length > 0));
+    setView('landing');
   };
 
   useEffect(() => {
@@ -163,34 +201,45 @@ export default function App() {
       <div className="w-full max-w-md bg-background-dark shadow-2xl relative min-h-screen flex flex-col border-x border-white/5 mx-auto overflow-hidden">
         <AnimatePresence mode="wait">
           {view === 'landing' ? (
-            <LandingPage 
-              key="landing" 
-              onGetStarted={goToConfig} 
-              onStartSequence={startSequence}
-              hasActivities={activities.length > 0}
+            <LandingPage
+              key="landing"
+              library={library}
+              notices={damagedCopy && (
+                <Notice
+                  title="Etapas salvas descartadas"
+                  lines={damagedCopy.errors}
+                  action={{ label: 'Baixar cópia', onClick: () => downloadText('copia_descartada.json', damagedCopy.content) }}
+                  closeLabel="Descartar cópia"
+                  onClose={() => setDamagedCopy(null)}
+                />
+              )}
+              onStart={startSequence}
+              onEdit={editSequence}
+              onDelete={deleteSequence}
+              onCreate={createSequence}
             />
           ) : view === 'config' ? (
             <ConfigPage
               key="config"
+              sequenceName={openSequence.name}
+              onRename={name => setLibrary(current => renameSequence(current, openId, name))}
               activities={activities}
               onAdd={addSteps}
               onDelete={deleteActivity}
               onMove={moveActivity}
               onClear={clearAll}
-              onStart={startSequence}
-              onBack={goToLanding}
+              onStart={() => startSequence(openId)}
+              onBack={goToList}
               onImport={importActivities}
               notice={notice}
-              damagedCopy={damagedCopy}
-              onDiscardCopy={() => setDamagedCopy(null)}
               onCloseNotice={() => setNotice(null)}
             />
           ) : isCompleted ? (
             <CompletionPage
               key="completion"
               stepCount={session.steps.length}
-              onRepeat={startSequence}
-              onBack={quitTimer}
+              onRepeat={() => startSequence(openId)}
+              onBack={goToList}
             />
           ) : (
             <TimerPage
@@ -200,7 +249,7 @@ export default function App() {
               onTogglePause={togglePause}
               isSoundOn={isSoundOn}
               onToggleSound={toggleSound}
-              onClose={quitTimer}
+              onClose={goToList}
               onSkip={() => updateSession(skip)}
               onStepBack={() => updateSession(back)}
             />
