@@ -99,4 +99,16 @@ describe('sessão na tela', () => {
     expect(currentStep()).toBe('Sessão Iniciando')
     expect(timeLeft()).toBe('4')
   })
+
+  test('"Voltar", na conclusão, leva à configuração', async () => {
+    await startSession()
+    await passSeconds(60)
+    await passSeconds(1) // animação da troca de tela
+    expect(screen.getByRole('heading', { name: 'Sequência concluída!' })).toBeInTheDocument()
+
+    await press('Voltar')
+    await passSeconds(1)
+
+    expect(screen.getByRole('heading', { name: 'Configurar Sequência' })).toBeInTheDocument()
+  })
 })
