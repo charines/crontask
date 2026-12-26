@@ -12,7 +12,7 @@ import {
 
 const PREPARATION = { name: "Prepare-se!", durationSeconds: 5 };
 
-export default function TimerPage({ steps, reading, onTogglePause, onClose, onSkip }) {
+export default function TimerPage({ steps, reading, onTogglePause, onClose, onSkip, onStepBack }) {
   const isPreparation = reading.phase === 'preparation';
   const currentIndex = isPreparation ? -1 : reading.stepIndex ?? steps.length - 1;
   const timeLeft = reading.secondsLeft;
@@ -161,7 +161,11 @@ export default function TimerPage({ steps, reading, onTogglePause, onClose, onSk
 
         {/* Controls */}
         <div className="flex items-center justify-center gap-8">
-          <button className="size-14 rounded-full border border-white/10 flex items-center justify-center text-slate-500 hover:bg-white/5 hover:text-white transition-all disabled:opacity-20 cursor-not-allowed">
+          <button
+            onClick={onStepBack}
+            aria-label="Voltar etapa"
+            className="size-14 rounded-full border border-white/10 flex items-center justify-center text-slate-500 hover:bg-white/5 hover:text-white transition-all"
+          >
             <SkipBack size={24} />
           </button>
           <button

@@ -4,7 +4,7 @@ import { AnimatePresence } from 'framer-motion';
 import LandingPage from './pages/LandingPage';
 import ConfigPage from './pages/ConfigPage';
 import TimerPage from './pages/TimerPage';
-import { pause, read, resume, skip, start } from './session/session';
+import { back, pause, read, resume, skip, start } from './session/session';
 
 const STORAGE_KEY = 'crontask_activities';
 const TICK_MS = 200;
@@ -190,6 +190,7 @@ export default function App() {
               onTogglePause={togglePause}
               onClose={quitTimer}
               onSkip={() => updateSession(skip)}
+              onStepBack={() => updateSession(back)}
             />
           )}
         </AnimatePresence>
