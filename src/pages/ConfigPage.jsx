@@ -56,7 +56,7 @@ export default function ConfigPage({ sequenceName, onRename, activities, onAdd, 
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
-      className="flex-1 flex flex-col h-full bg-background-dark"
+      className="flex-1 min-h-0 flex flex-col bg-background-dark"
     >
       {/* Top Navigation */}
       <div className="flex items-center p-4 border-b border-white/10 shrink-0">
@@ -76,7 +76,7 @@ export default function ConfigPage({ sequenceName, onRename, activities, onAdd, 
 
       {notice && <Notice {...notice} onClose={onCloseNotice} />}
 
-      <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-40">
+      <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-8">
         <div className="flex flex-col gap-2 pt-6">
           <label htmlFor="sequence-name" className="text-sm font-semibold text-slate-300">Nome da sequência</label>
           <input
@@ -239,12 +239,12 @@ export default function ConfigPage({ sequenceName, onRename, activities, onAdd, 
                   />
                 ) : (<>
                 <div className="flex-1 min-w-0">
-                  <h4 className={`font-semibold text-sm truncate ${activity.isBreak ? 'text-amber-500' : ''}`}>
+                  <h4 className={`font-semibold text-sm ${activity.isBreak ? 'text-amber-500' : ''}`}>
                     {/* O toque vale na linha inteira. */}
                     <button
                       onClick={() => setEditingId(activity.id)}
                       aria-label={`Ajustar ${activity.name}`}
-                      className="after:absolute after:inset-0"
+                      className="text-left after:absolute after:inset-0"
                     >
                       {activity.name}
                     </button>
@@ -286,7 +286,7 @@ export default function ConfigPage({ sequenceName, onRename, activities, onAdd, 
       </div>
 
       {/* Sticky Footer */}
-      <div className="absolute bottom-0 left-0 w-full p-6 bg-background-dark/95 border-t border-white/10 pb-10 backdrop-blur-md">
+      <div className="shrink-0 px-6 pt-4 pb-8 border-t border-white/10">
         <div className="flex items-center justify-between mb-4 px-1">
           <span className="text-sm font-medium text-slate-500">Duração Total:</span>
           <span className="text-base font-bold text-primary">{totalTime} segundos</span>

@@ -16,11 +16,11 @@ export default function SuggestionsPage({ restSeconds, onOpen, onBack }) {
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
-      className="flex-1 flex flex-col bg-background-dark"
+      className="flex-1 min-h-0 flex flex-col bg-background-dark"
     >
       <PageHeader title="Sugestões" backLabel="Voltar para a lista" onBack={onBack} />
 
-      <div className="px-4 pb-10">
+      <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-10">
         {SECTIONS.map(({ kind, title, hint }) => (
           <section key={kind} className="pt-6">
             <h2 className="text-lg font-bold text-white">{title}</h2>

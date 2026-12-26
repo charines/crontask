@@ -12,7 +12,7 @@ export default function LandingPage({ library, notices, onStart, onEdit, onDelet
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="flex-1 flex flex-col bg-background-dark overflow-hidden relative"
+      className="flex-1 min-h-0 flex flex-col bg-background-dark overflow-x-hidden overflow-y-auto no-scrollbar relative"
     >
       {/* Visual Background Elements */}
       <div className="absolute top-[-10%] right-[-10%] w-64 h-64 bg-primary/10 rounded-full blur-3xl" />

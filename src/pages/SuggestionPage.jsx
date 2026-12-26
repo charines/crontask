@@ -11,11 +11,11 @@ export default function SuggestionPage({ suggestion, restSeconds, onChangeRest, 
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
-      className="flex-1 flex flex-col bg-background-dark"
+      className="flex-1 min-h-0 flex flex-col bg-background-dark"
     >
       <PageHeader title={suggestion.name} backLabel="Voltar para as sugestões" onBack={onBack} />
 
-      <div className="flex-1 px-4 pt-6 pb-48">
+      <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-6">
         <p className="text-slate-300">Alongue até sentir uma leve tensão, sem dor.</p>
         <ol className="mt-5 divide-y divide-white/10 border-y border-white/10">
           {stretchesOf(suggestion).map(({ number, name, seconds, bothSides }) => (
@@ -29,7 +29,7 @@ export default function SuggestionPage({ suggestion, restSeconds, onChangeRest, 
         </ol>
       </div>
 
-      <div className="absolute bottom-0 left-0 w-full p-6 pb-10 bg-background-dark/95 border-t border-white/10 backdrop-blur-md">
+      <div className="shrink-0 px-6 pt-4 pb-8 border-t border-white/10">
         <div className="mb-3 px-1">
           <div className="flex items-center justify-between">
             <label htmlFor="suggestion-rest" className="text-sm font-medium text-slate-400">Descanso entre alongamentos</label>

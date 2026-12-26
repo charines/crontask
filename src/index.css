@@ -19,6 +19,9 @@
   }
 }
 
+/* Celular com as barras do navegador à mostra. */
+@custom-variant short (@media (max-height: 900px));
+
 @utility no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
