@@ -39,4 +39,12 @@ describe('sessão', () => {
     expect(read(session, at(65))).toMatchObject({ phase: 'completed', secondsLeft: 0 })
     expect(read(session, at(9000))).toMatchObject({ phase: 'completed', secondsLeft: 0 })
   })
+
+  test('uma etapa de 1,5 s dura 1,5 s e mostra segundos inteiros', () => {
+    const session = start([{ id: 'x', name: 'Salto', durationSeconds: 1.5 }, SEQUENCE[0]], T0)
+
+    expect(read(session, at(5))).toMatchObject({ stepIndex: 0, secondsLeft: 2 })
+    expect(read(session, at(6.4))).toMatchObject({ stepIndex: 0, secondsLeft: 1 })
+    expect(read(session, at(6.5))).toMatchObject({ stepIndex: 1, secondsLeft: 30 })
+  })
 })
