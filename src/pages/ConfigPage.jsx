@@ -10,8 +10,7 @@ import {
   ArrowDown,
   ArrowLeftRight,
   Coffee,
-  Download,
-  Upload
+  Download
 } from 'lucide-react';
 import Notice from '../components/Notice';
 import StepEditor from '../components/StepEditor';
@@ -19,7 +18,7 @@ import { downloadText } from '../download';
 import { readSetting } from '../settings';
 import { durationProblem, MAX_NAME_LENGTH } from '../sequence/sequence';
 
-export default function ConfigPage({ sequenceName, onRename, activities, onAdd, onChangeStep, onDelete, onMove, onClear, onStart, onBack, onImport, notice, onCloseNotice }) {
+export default function ConfigPage({ sequenceName, onRename, activities, onAdd, onChangeStep, onDelete, onMove, onClear, onStart, onBack, notice, onCloseNotice }) {
   const [sequenceDraft, setSequenceDraft] = useState(sequenceName);
   const [editingId, setEditingId] = useState(null);
   const [name, setName] = useState('');
@@ -48,16 +47,6 @@ export default function ConfigPage({ sequenceName, onRename, activities, onAdd, 
 
   const handleExport = () => {
     downloadText('minha_sequencia.json', JSON.stringify(activities, null, 2));
-  };
-
-  const handleImport = async (e) => {
-    const input = e.target;
-    const [file] = input.files;
-    if (!file) return;
-
-    onImport(await file.text());
-    // Sem isto, escolher de novo o mesmo arquivo, já corrigido, não faria nada.
-    input.value = '';
   };
 
   const totalTime = Math.round(activities.reduce((acc, curr) => acc + curr.durationSeconds, 0));
@@ -118,10 +107,6 @@ export default function ConfigPage({ sequenceName, onRename, activities, onAdd, 
             >
               <Download size={20} />
             </button>
-            <label className="p-2 bg-primary/10 text-primary border border-primary/20 rounded-lg hover:bg-primary/20 transition-all cursor-pointer">
-              <Upload size={20} />
-              <input type="file" aria-label="Importar Sequência" accept=".json" onChange={handleImport} className="hidden" />
-            </label>
           </div>
         </div>
 

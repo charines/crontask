@@ -1,9 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Clock, Plus, Sparkles } from 'lucide-react';
+import ImportButton from '../components/ImportButton';
 import SequenceCard from '../components/SequenceCard';
 
-export default function LandingPage({ library, notices, onStart, onEdit, onDelete, onCreate, onSuggestions }) {
+export default function LandingPage({ library, notices, onStart, onEdit, onDelete, onCreate, onSuggestions, onImport }) {
   const hasSequences = library.length > 0;
 
   return (
@@ -70,6 +71,7 @@ export default function LandingPage({ library, notices, onStart, onEdit, onDelet
           <Plus size={24} />
           <span className="text-lg uppercase tracking-wider">Criar a minha</span>
         </button>
+        <ImportButton onImport={onImport} />
       </div>
     </motion.div>
   );

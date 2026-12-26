@@ -13,6 +13,7 @@ import {
   addSequence,
   DEFAULT_NAME,
   markUsed,
+  nameFromFile,
   readLibrary,
   removeSequence,
   renameSequence,
@@ -115,15 +116,14 @@ export default function App() {
     return true;
   };
 
-  const importActivities = (text) => {
+  const importFile = (text, fileName) => {
     const { steps, errors } = importSteps(text);
     if (errors.length > 0) {
       setNotice({ title: 'Arquivo não importado', lines: errors });
       return;
     }
     setNotice(null);
-    if (activities.length > 0 && !window.confirm('Substituir a sequência atual?')) return;
-    setActivities(() => steps);
+    setLibrary(current => addSequence(current, { name: nameFromFile(fileName), steps }));
   };
 
   const deleteActivity = (id) => {
@@ -233,15 +233,17 @@ export default function App() {
             <LandingPage
               key="landing"
               library={library}
-              notices={damagedCopy && (
-                <Notice
+              notices={<>
+                {damagedCopy && <Notice
                   title="Etapas salvas descartadas"
                   lines={damagedCopy.errors}
                   action={{ label: 'Baixar cópia', onClick: () => downloadText('copia_descartada.json', damagedCopy.content) }}
                   closeLabel="Descartar cópia"
                   onClose={() => setDamagedCopy(null)}
-                />
-              )}
+                />}
+                {notice && <Notice {...notice} onClose={() => setNotice(null)} />}
+              </>}
+              onImport={importFile}
               onStart={startSequence}
               onEdit={editSequence}
               onDelete={deleteSequence}
@@ -277,7 +279,6 @@ export default function App() {
               onClear={clearAll}
               onStart={() => startSequence(openId)}
               onBack={goToList}
-              onImport={importActivities}
               notice={notice}
               onCloseNotice={() => setNotice(null)}
             />

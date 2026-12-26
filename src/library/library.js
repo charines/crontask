@@ -16,6 +16,12 @@ function uniqueName(library, name) {
   return `${name} ${number}`
 }
 
+// "alongamento_da_manha.json" vira "Alongamento da manha".
+export function nameFromFile(fileName) {
+  const words = fileName.replace(/\.json$/i, '').replaceAll('_', ' ').trim()
+  return words ? words[0].toUpperCase() + words.slice(1) : DEFAULT_NAME
+}
+
 export function markUsed(library, id) {
   return [...library.filter((sequence) => sequence.id === id), ...library.filter((sequence) => sequence.id !== id)]
 }
