@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { addSequence, markUsed, readLibrary, removeSequence, renameSequence, updateSteps } from './library'
+import { addSequence, exportLibrary, importSequences, markUsed, readLibrary, removeSequence, renameSequence, updateSteps } from './library'
 
 const PRANCHA = { id: 'p', name: 'Prancha', durationSeconds: 30 }
 const SALTO = { id: 's', name: 'Salto', durationSeconds: 10 }
@@ -87,5 +87,51 @@ describe('ler o que está salvo', () => {
 
   test.each(['{x', '{"a":1}', 'null'])('com a lista salva como %s, começa vazia e avisa', (saved) => {
     expect(readLibrary(saved, null)).toEqual({ library: [], errors: ['As sequências salvas estavam ilegíveis'] })
+  })
+})
+
+describe('arquivo com todas as sequências', () => {
+  const LIBRARY = [
+    { id: '1', name: 'Corrida', steps: [PRANCHA] },
+    { id: '2', name: 'Natação', steps: [SALTO, { id: 'd', name: 'Descanso', durationSeconds: 5, isBreak: true }] },
+  ]
+
+  test('importar de volta recria todas, na mesma ordem', () => {
+    const { sequences, errors } = importSequences(exportLibrary(LIBRARY), 'x.json')
+
+    expect(errors).toEqual([])
+    expect(sequences).toMatchObject([
+      { name: 'Corrida', steps: [{ name: 'Prancha', durationSeconds: 30 }] },
+      { name: 'Natação', steps: [{ name: 'Salto' }, { name: 'Descanso', isBreak: true }] },
+    ])
+  })
+
+  test('uma lista de etapas vira uma sequência com o nome do arquivo', () => {
+    expect(importSequences('[{"name":"A","durationSeconds":5}]', 'minha_manha.json')).toMatchObject({
+      sequences: [{ name: 'Minha manha', steps: [{ name: 'A' }] }],
+      errors: [],
+    })
+  })
+
+  test('qualquer erro recusa o arquivo inteiro e diz onde está', () => {
+    const text = JSON.stringify([
+      { name: 'Corrida', steps: [PRANCHA] },
+      { name: 'Natação', steps: [SALTO, { name: 'Costas' }] },
+      { steps: [] },
+      { name: 'Pescoço' },
+    ])
+
+    expect(importSequences(text, 'x.json')).toEqual({
+      sequences: [],
+      errors: [
+        'Natação, etapa 2: falta a duração',
+        'Sequência 3: falta o nome',
+        'Pescoço: não tem nenhuma etapa',
+      ],
+    })
+  })
+
+  test('arquivo ilegível é recusado', () => {
+    expect(importSequences('{x', 'x.json')).toEqual({ sequences: [], errors: ['O arquivo não é um JSON válido'] })
   })
 })
