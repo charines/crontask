@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import Notice from '../components/Notice';
 import { downloadText } from '../download';
-import { durationProblem } from '../sequence/sequence';
+import { durationProblem, MAX_NAME_LENGTH } from '../sequence/sequence';
 
 function readSetting(key, fallback, isValid) {
   try {
@@ -129,7 +129,7 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
             <label className="text-sm font-semibold text-slate-300">O que fazer (máx 180 car.)</label>
             <input
               className="w-full rounded-lg border border-primary/20 bg-primary/5 text-white focus:border-primary focus:ring-1 focus:ring-primary h-12 px-4 transition-all outline-none placeholder:text-white/20"
-              maxLength={180}
+              maxLength={MAX_NAME_LENGTH}
               placeholder="Ex: Alongamento Matinal"
               type="text"
               value={name}

@@ -11,18 +11,21 @@ export default function Notice({ title, lines, action, closeLabel = 'Fechar avis
           {lines.map(line => <li key={line}>{line}</li>)}
         </ul>
         {action && (
-          <button onClick={action.onClick} className="mt-2 text-sm font-bold text-primary hover:underline">
-            {action.label}
-          </button>
+          <div className="mt-3 flex gap-5 text-sm font-bold">
+            <button onClick={action.onClick} className="text-primary hover:underline">{action.label}</button>
+            <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">{closeLabel}</button>
+          </div>
         )}
       </div>
-      <button
-        onClick={onClose}
-        aria-label={closeLabel}
-        className="p-1 -m-1 self-start text-slate-400 hover:text-white transition-colors"
-      >
-        <X size={18} />
-      </button>
+      {!action && (
+        <button
+          onClick={onClose}
+          aria-label={closeLabel}
+          className="p-1 -m-1 self-start text-slate-400 hover:text-white transition-colors"
+        >
+          <X size={18} />
+        </button>
+      )}
     </div>
   );
 }
