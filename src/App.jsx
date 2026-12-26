@@ -187,7 +187,7 @@ export default function App() {
               key="timer"
               steps={session.steps}
               reading={reading}
-              onTogglePause={() => {}}
+              onTogglePause={togglePause}
               onClose={quitTimer}
               onSkip={() => updateSession(skip)}
             />
