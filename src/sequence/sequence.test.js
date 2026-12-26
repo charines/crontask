@@ -68,4 +68,17 @@ describe('importar uma sequência', () => {
   ])('recusa o arquivo %s', (text, error) => {
     expect(importSteps(text)).toEqual({ steps: [], errors: [error] })
   })
+
+  test('mostra os 3 primeiros erros e quantos faltam', () => {
+    const bad = { name: 'A' }
+
+    expect(importing([bad, bad, bad]).errors).toHaveLength(3)
+    expect(importing([bad, bad, bad, bad]).errors).toEqual([
+      'Etapa 1: falta a duração',
+      'Etapa 2: falta a duração',
+      'Etapa 3: falta a duração',
+      'E mais 1 etapa com erro',
+    ])
+    expect(importing([bad, bad, bad, bad, bad]).errors.at(-1)).toBe('E mais 2 etapas com erro')
+  })
 })
