@@ -21,4 +21,8 @@ describe('avisos da sessão', () => {
     expect(cueAt(31)).toBe(null)
     expect(cueAt(33.5)).toBe(null)
   })
+
+  test('troca e conclusão têm avisos próprios', () => {
+    expect([5, 35, 45].map((seconds) => cueAt(seconds))).toEqual(['step', 'step', 'completed'])
+  })
 })
