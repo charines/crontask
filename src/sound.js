@@ -34,6 +34,8 @@ function resume() {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') resume()
 })
+// Às vezes ele só aceita voltar dentro de um toque.
+document.addEventListener('click', resume)
 
 export function playSound(cue) {
   if (!context) return

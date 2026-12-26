@@ -44,6 +44,9 @@ Charles.
   entre as views.
 - `src/useScreenWakeLock.js` — mantém a tela acesa com a sessão correndo;
   sem suporte do aparelho, não faz nada.
+- `src/session/cues.js` — regra pura dos avisos (bipe curto, troca e
+  conclusão), ligada à tela por `src/useSessionCues.js`. `src/sound.js` toca
+  (ver ADR 0002) e `src/vibration.js` vibra.
 - `src/pages/` — views: `LandingPage`, `ConfigPage`, `TimerPage` e
   `CompletionPage`.
 - `public/treino_alongamento.json` — rotina padrão de alongamento,
