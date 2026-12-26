@@ -47,7 +47,7 @@ function renderPage(template, page) {
   const head = [
     `<title>${escapeHtml(page.title)}</title>`,
     `<meta name="description" content="${escapeHtml(page.description)}" />`,
-    page.path ? `<link rel="canonical" href="${ORIGIN}${page.path}" />` : '<meta name="robots" content="noindex" />',
+    ...(page.path ? publicTags(page) : ['<meta name="robots" content="noindex" />']),
     ...(page.path === '/' ? [HIDE_WELCOME] : []),
   ].join('\n    ');
 
@@ -55,6 +55,26 @@ function renderPage(template, page) {
     [/<title>[\s\S]*?<!-- fim da página -->/, head],
     ['<div id="root"></div>', `<div id="root">${content}</div>`],
   ].reduce(replaceOnce, template);
+}
+
+// O endereço oficial e o que aparece quando o link é enviado.
+function publicTags({ path, title, description, image }) {
+  const properties = {
+    'og:type': 'website',
+    'og:site_name': 'CronTask',
+    'og:locale': 'pt_BR',
+    'og:url': `${ORIGIN}${path}`,
+    'og:title': title,
+    'og:description': description,
+    'og:image': `${ORIGIN}${image}`,
+    'og:image:width': '1200',
+    'og:image:height': '630',
+  };
+  return [
+    `<link rel="canonical" href="${ORIGIN}${path}" />`,
+    ...Object.entries(properties).map(([name, content]) => `<meta property="${name}" content="${escapeHtml(content)}" />`),
+    '<meta name="twitter:card" content="summary_large_image" />',
+  ];
 }
 
 function replaceOnce(html, [mark, content]) {

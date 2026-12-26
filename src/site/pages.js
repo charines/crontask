@@ -1,11 +1,14 @@
 import { SUGGESTIONS } from '../suggestions/suggestions'
 
+const GENERAL_IMAGE = '/compartilhar/crontask.png'
+
 const HOME = {
   path: '/',
   view: 'landing',
   title: 'CronTask: timer de alongamento e treino grátis',
   description:
     'Escolha um alongamento pronto ou monte a sua sequência. O timer conduz cada etapa, com desenhos e avisos sonoros. Grátis e sem cadastro.',
+  image: GENERAL_IMAGE,
 }
 
 const SUGGESTION_LIST = {
@@ -14,6 +17,7 @@ const SUGGESTION_LIST = {
   title: 'Alongamentos prontos com timer, por treino e por região',
   description:
     'Alongamentos para corrida, musculação, natação e jiu-jitsu, e para 10 regiões do corpo, com desenhos e timer. Grátis e sem cadastro.',
+  image: GENERAL_IMAGE,
 }
 
 const ABOUT = {
@@ -21,6 +25,7 @@ const ABOUT = {
   view: 'about',
   title: 'Sobre o CronTask: como funciona',
   description: 'O que o CronTask faz, como usar no celular e onde ficam os seus dados.',
+  image: GENERAL_IMAGE,
 }
 
 export const NOT_FOUND = {
@@ -50,6 +55,7 @@ function suggestionPage(suggestion) {
     suggestion,
     title: kind === 'workout' ? `${headline}: ${numbers.length} posições com timer` : `${headline} com timer`,
     description,
+    image: `/compartilhar/${slugOf(suggestion.name)}.png`,
   }
 }
 
