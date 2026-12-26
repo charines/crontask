@@ -77,6 +77,7 @@ test.describe('site gerado', () => {
 test('com o zoom liberado, tocar em um campo ou botão não amplia a tela sozinho', async ({ page }) => {
   await openWith(page, {});
   await page.click('button:has-text("Criar a minha")');
+  await expect(page.getByPlaceholder('5', { exact: true })).toBeVisible();
   // Abaixo de 16 px, o iPhone amplia a tela ao focar o campo.
   const sizes = await page.locator('input:not([type=file]):not([type=range]):not([type=checkbox])').evaluateAll(
     (inputs) => inputs.map((input) => parseFloat(getComputedStyle(input).fontSize))
