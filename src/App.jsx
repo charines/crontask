@@ -111,13 +111,16 @@ export default function App() {
 
   const updateSession = (change) => {
     const clickedAt = Date.now();
-    setSession(current => change(current, clickedAt));
+    // Na animação de saída, os botões ainda respondem e já não há sessão.
+    setSession(current => current && change(current, clickedAt));
     setNow(clickedAt);
   };
 
   const startSequence = () => {
     if (activities.length === 0) return;
-    updateSession((_, at) => start(activities, at));
+    const startedAt = Date.now();
+    setSession(start(activities, startedAt));
+    setNow(startedAt);
     setView('timer');
   };
 
