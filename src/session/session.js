@@ -14,7 +14,8 @@ export function resume(session, now) {
 }
 
 export function skip(session, now) {
-  return { ...session, index: settle(session, now).index + 1, startedAt: now }
+  const { steps, index } = settle(session, now)
+  return { ...session, index: Math.min(index + 1, steps.length), startedAt: now }
 }
 
 export function read(session, now) {
