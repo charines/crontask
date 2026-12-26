@@ -86,8 +86,9 @@ export default function App() {
       setNotice({ title: 'Arquivo não importado', lines: errors });
       return;
     }
-    setActivities(steps);
     setNotice(null);
+    if (activities.length > 0 && !window.confirm('Substituir a sequência atual?')) return;
+    setActivities(steps);
   };
 
   const deleteActivity = (id) => {
