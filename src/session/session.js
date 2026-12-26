@@ -1,5 +1,7 @@
 const PREPARATION_MS = 5000
 const PREPARATION = -1
+// Até aqui, voltar leva à etapa anterior; depois disso, reinicia a atual.
+const BACK_THRESHOLD_MS = 3000
 
 export function start(steps, now) {
   return { steps: [...steps], index: PREPARATION, startedAt: now, pausedAt: null }
@@ -19,8 +21,9 @@ export function skip(session, now) {
 }
 
 export function back(session, now) {
-  const { index } = settle(session, now)
-  return moveTo(session, index, now)
+  const { index, startedAt } = settle(session, now)
+  const goesToPrevious = now - startedAt <= BACK_THRESHOLD_MS
+  return moveTo(session, goesToPrevious ? index - 1 : index, now)
 }
 
 export function read(session, now) {
