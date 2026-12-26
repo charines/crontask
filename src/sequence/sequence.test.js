@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { importSteps, readSavedSteps } from './sequence'
+import { createSteps, importSteps, readSavedSteps } from './sequence'
 
 const importing = (items) => importSteps(JSON.stringify(items))
 
@@ -106,5 +106,21 @@ describe('ler a sequência salva', () => {
     [null, []],
   ])('com %j salvo, começa vazia', (text, errors) => {
     expect(readSavedSteps(text)).toEqual({ steps: [], errors })
+  })
+})
+
+describe('montar etapas pelo formulário', () => {
+  const FORM = { name: 'Prancha', duration: '30', bothSides: false, addRest: false, restDuration: '5' }
+  const summary = ({ steps }) => steps.map(({ name, durationSeconds }) => [name, durationSeconds])
+
+  test('cria a atividade, com os dois lados e os descansos', () => {
+    expect(summary(createSteps(FORM))).toEqual([['Prancha', 30]])
+    expect(summary(createSteps({ ...FORM, bothSides: true, addRest: true }))).toEqual([
+      ['Prancha (Direito)', 30],
+      ['Descanso', 5],
+      ['Prancha (Esquerdo)', 30],
+      ['Descanso', 5],
+    ])
+    expect(createSteps({ ...FORM, addRest: true }).steps[1].isBreak).toBe(true)
   })
 })
