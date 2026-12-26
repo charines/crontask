@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Copy } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
+import StretchDrawing from '../components/StretchDrawing';
 import { formatDuration, totalSeconds } from '../format';
 import { MAX_REST_SECONDS, stepsOf, stretchesOf } from '../suggestions/suggestions';
 
@@ -19,8 +20,9 @@ export default function SuggestionPage({ suggestion, restSeconds, onChangeRest, 
         <p className="text-slate-300">Alongue até sentir uma leve tensão, sem dor.</p>
         <ol className="mt-5 divide-y divide-white/10 border-y border-white/10">
           {stretchesOf(suggestion).map(({ number, name, seconds, bothSides }) => (
-            <li key={number} className="flex items-baseline justify-between gap-4 py-3">
-              <span className="font-semibold text-white">{name}</span>
+            <li key={number} className="flex items-center gap-4 py-3">
+              <StretchDrawing stretch={number} label={name} className="w-20 shrink-0" />
+              <span className="flex-1 min-w-0 font-semibold text-white">{name}</span>
               <span className="text-sm text-slate-400 whitespace-nowrap">
                 {seconds} s{bothSides && ' de cada lado'}
               </span>
