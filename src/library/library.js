@@ -1,4 +1,4 @@
-import { checkSteps, createId, parse, readSavedSteps, summarize } from '../sequence/sequence'
+import { checkSteps, createId, importSteps, parse, readSavedSteps, summarize } from '../sequence/sequence'
 
 export const DEFAULT_NAME = 'Minha sequência'
 
@@ -71,4 +71,29 @@ function readSequences(saved) {
     library.push({ id, name, steps: checked.steps })
   }
   return { library, errors: summarize(errors) }
+}
+
+export function exportLibrary(library) {
+  return JSON.stringify(library.map(({ name, steps }) => ({ name, steps })), null, 2)
+}
+
+// Aceita o arquivo de uma sequência (lista de etapas) ou de todas (lista de sequências).
+export function importSequences(text, fileName) {
+  const items = parse(text)
+  if (!Array.isArray(items) || !items.some((item) => item?.steps)) {
+    const { steps, errors } = importSteps(text)
+    return { sequences: errors.length > 0 ? [] : [{ name: nameFromFile(fileName), steps }], errors }
+  }
+
+  const checked = items.map((item, index) => checkSequence(item, index + 1))
+  const errors = checked.flatMap((result) => result.errors)
+  if (errors.length > 0) return { sequences: [], errors: summarize(errors) }
+  return { sequences: checked.map(({ name, steps }) => ({ name, steps })), errors: [] }
+}
+
+function checkSequence(item, position) {
+  const name = typeof item?.name === 'string' ? item.name.trim() : ''
+  if (!name) return { errors: [`Sequência ${position}: falta o nome`] }
+  if (!Array.isArray(item.steps) || item.steps.length === 0) return { errors: [`${name}: não tem nenhuma etapa`] }
+  return { name, ...checkSteps(item.steps, (number) => `${name}, etapa ${number}`) }
 }
