@@ -108,4 +108,12 @@ describe('sessão', () => {
 
     expect(read(session, at(48.1))).toMatchObject({ phase: 'step', stepIndex: 2, secondsLeft: 20 })
   })
+
+  test('voltar com até 3 s de etapa vai para a anterior, mesmo que seja descanso', () => {
+    const inBreak = back(start(SEQUENCE, T0), at(48))
+    expect(read(inBreak, at(48))).toMatchObject({ phase: 'step', stepIndex: 1, secondsLeft: 10 })
+
+    const inFirst = back(inBreak, at(49))
+    expect(read(inFirst, at(49))).toMatchObject({ phase: 'step', stepIndex: 0, secondsLeft: 30 })
+  })
 })
