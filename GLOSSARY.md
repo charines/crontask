@@ -36,6 +36,10 @@ _Avoid_: Sequência padrão, template
 Item do catálogo de sugestões, com número, tempo e lados. Na sequência, vira uma ou duas atividades.
 _Avoid_: Exercício
 
+**Desenho**:
+Figura original de um alongamento, espelhada no lado esquerdo. A atividade encontra o seu pelo número do alongamento.
+_Avoid_: Imagem, foto
+
 **Troca de lado**:
 Descanso de 5 segundos entre o lado direito e o esquerdo de um alongamento.
 _Avoid_: Intervalo
