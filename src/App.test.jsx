@@ -84,4 +84,19 @@ describe('sessão na tela', () => {
 
     expect(screen.getByRole('heading', { name: 'Configurar Sequência' })).toBeInTheDocument()
   })
+
+  test('ao concluir, mostra a tela de conclusão, e "Repetir" começa pela preparação', async () => {
+    await startSession()
+    await press('Pular etapa')
+    await press('Pular etapa')
+    await press('Pular etapa')
+    await passSeconds(1)
+    expect(screen.getByRole('heading', { name: 'Sequência concluída!' })).toBeInTheDocument()
+
+    await press('Repetir')
+    await passSeconds(1)
+
+    expect(currentStep()).toBe('Sessão Iniciando')
+    expect(timeLeft()).toBe('4')
+  })
 })
