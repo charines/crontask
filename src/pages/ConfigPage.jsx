@@ -13,24 +13,35 @@ import {
   Download,
   Upload
 } from 'lucide-react';
+import Notice from '../components/Notice';
+import { downloadText } from '../download';
+import { durationProblem, MAX_NAME_LENGTH } from '../sequence/sequence';
 
-export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClear, onStart, onBack, onImport }) {
+function readSetting(key, fallback, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return isValid(value) ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClear, onStart, onBack, onImport, notice, onCloseNotice, damagedCopy, onDiscardCopy }) {
   const [name, setName] = useState('');
   const [duration, setDuration] = useState('');
   const [bothSides, setBothSides] = useState(false);
-  const [addInterval, setAddInterval] = useState(() => {
-    const saved = localStorage.getItem('crontask_add_interval');
-    return saved !== null ? JSON.parse(saved) : true;
-  });
-  const [intervalDuration, setIntervalDuration] = useState(() => {
-    const saved = localStorage.getItem('crontask_interval_duration');
-    return saved !== null ? JSON.parse(saved) : '5';
-  });
+  const [addInterval, setAddInterval] = useState(
+    () => readSetting('crontask_add_interval', true, value => typeof value === 'boolean')
+  );
+  const [intervalDuration, setIntervalDuration] = useState(
+    () => readSetting('crontask_interval_duration', '5', value => durationProblem(value) === null)
+  );
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!name || !duration) return;
-    onAdd(name, duration, bothSides, addInterval, intervalDuration);
+    const added = onAdd({ name, duration, bothSides, addRest: addInterval, restDuration: intervalDuration });
+    if (!added) return;
+
     setName('');
     setDuration('');
     setBothSides(false);
@@ -41,29 +52,17 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
   };
 
   const handleExport = () => {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(activities, null, 2));
-    const downloadAnchorNode = document.createElement('a');
-    downloadAnchorNode.setAttribute("href", dataStr);
-    downloadAnchorNode.setAttribute("download", "minha_sequencia.json");
-    document.body.appendChild(downloadAnchorNode);
-    downloadAnchorNode.click();
-    downloadAnchorNode.remove();
+    downloadText('minha_sequencia.json', JSON.stringify(activities, null, 2));
   };
 
-  const handleImport = (e) => {
-    const file = e.target.files[0];
+  const handleImport = async (e) => {
+    const input = e.target;
+    const [file] = input.files;
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      try {
-        const json = JSON.parse(event.target.result);
-        onImport(json);
-      } catch {
-        alert("Erro ao ler o arquivo JSON. Certifique-se de que é um formato válido.");
-      }
-    };
-    reader.readAsText(file);
+    onImport(await file.text());
+    // Sem isto, escolher de novo o mesmo arquivo, já corrigido, não faria nada.
+    input.value = '';
   };
 
   const totalTime = Math.round(activities.reduce((acc, curr) => acc + curr.durationSeconds, 0));
@@ -91,6 +90,17 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
         )}
       </div>
 
+      {damagedCopy && (
+        <Notice
+          title="Etapas salvas descartadas"
+          lines={damagedCopy.errors}
+          action={{ label: 'Baixar cópia', onClick: () => downloadText('copia_descartada.json', damagedCopy.content) }}
+          closeLabel="Descartar cópia"
+          onClose={onDiscardCopy}
+        />
+      )}
+      {notice && <Notice {...notice} onClose={onCloseNotice} />}
+
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-40">
         {/* Header Section */}
         <div className="pt-6 pb-2 flex items-end justify-between">
@@ -108,18 +118,18 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
             </button>
             <label className="p-2 bg-primary/10 text-primary border border-primary/20 rounded-lg hover:bg-primary/20 transition-all cursor-pointer">
               <Upload size={20} />
-              <input type="file" accept=".json" onChange={handleImport} className="hidden" />
+              <input type="file" aria-label="Importar Sequência" accept=".json" onChange={handleImport} className="hidden" />
             </label>
           </div>
         </div>
 
         {/* Input Form */}
-        <form onSubmit={handleSubmit} className="space-y-4 py-4">
+        <form noValidate onSubmit={handleSubmit} className="space-y-4 py-4">
           <div className="flex flex-col gap-2">
             <label className="text-sm font-semibold text-slate-300">O que fazer (máx 180 car.)</label>
             <input
               className="w-full rounded-lg border border-primary/20 bg-primary/5 text-white focus:border-primary focus:ring-1 focus:ring-primary h-12 px-4 transition-all outline-none placeholder:text-white/20"
-              maxLength={180}
+              maxLength={MAX_NAME_LENGTH}
               placeholder="Ex: Alongamento Matinal"
               type="text"
               value={name}

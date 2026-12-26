@@ -21,6 +21,8 @@ após o primeiro carregamento.
 
 - `src/session/session.js` — motor da sessão, puro (ver
   `docs/adr/0001-sessao-segue-o-relogio-do-sistema.md`).
+- `src/sequence/sequence.js` — regra de etapa válida (formulário, importação
+  e dados salvos).
 - `src/App.jsx` — estado central, relógio e orquestração entre as views.
 - `src/pages/` — views: `LandingPage`, `ConfigPage`, `TimerPage` e
   `CompletionPage`.

@@ -38,6 +38,8 @@ Charles.
 
 - `src/session/session.js` — motor da sessão, puro: não conhece React nem
   lê o relógio; toda função recebe `now`. Ver ADR 0001.
+- `src/sequence/sequence.js` — regra única de etapa válida, usada pelo
+  formulário, pela importação e pela leitura dos dados salvos.
 - `src/App.jsx` — estado da aplicação, relógio (`Date.now`) e alternância
   entre as views.
 - `src/pages/` — views: `LandingPage`, `ConfigPage`, `TimerPage` e
@@ -52,7 +54,8 @@ Charles.
 - Import/export de listas de atividades é feito em JSON — manter
   compatibilidade com o formato de `public/treino_alongamento.json` ao
   alterar a estrutura de dados de uma atividade.
-- Persistência é só `localStorage` — não há backend.
+- Persistência é só `localStorage` — não há backend. Dados salvos podem vir
+  estragados: ler sempre com tratamento, nunca com `JSON.parse` direto.
 
 ## Agent skills
 
