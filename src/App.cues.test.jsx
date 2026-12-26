@@ -96,4 +96,12 @@ describe('avisos na tela', () => {
 
     expect(speaker.beeps.map(([, frequency]) => frequency)).toEqual([TICK, TICK, TICK, STEP])
   })
+
+  test('se o aparelho recusa o som, a sessão segue', async () => {
+    vi.stubGlobal('AudioContext', class { constructor() { throw new DOMException('sem áudio', 'NotSupportedError') } })
+    await startSession()
+    for (let second = 0; second < 7; second++) await passSeconds(1)
+
+    expect(screen.getByRole('heading', { name: 'Prancha', level: 1 })).toBeInTheDocument()
+  })
 })
