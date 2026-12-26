@@ -5,6 +5,7 @@ import LandingPage from './pages/LandingPage';
 import ConfigPage from './pages/ConfigPage';
 import TimerPage from './pages/TimerPage';
 import CompletionPage from './pages/CompletionPage';
+import NotFoundPage from './pages/NotFoundPage';
 import SuggestionPage from './pages/SuggestionPage';
 import SuggestionsPage from './pages/SuggestionsPage';
 import Notice from './components/Notice';
@@ -23,6 +24,7 @@ import {
 import { changeStep, createSteps } from './sequence/sequence';
 import { back, pause, read, resume, skip, start } from './session/session';
 import { readSetting } from './settings';
+import { pageAt } from './site/pages';
 import { enableSound, playSound } from './sound';
 import { MAX_REST_SECONDS, stepsOf } from './suggestions/suggestions';
 import { useScreenWakeLock } from './useScreenWakeLock';
@@ -54,11 +56,13 @@ function loadDamagedCopy() {
 }
 
 export default function App() {
-  const [view, setView] = useState('landing'); // 'landing', 'suggestions', 'suggestion', 'config' or 'timer'
+  const [page, setPage] = useState(() => pageAt(window.location.pathname));
+  // 'config' ou 'timer', por cima da página: editar e treinar não têm endereço.
+  const [task, setTask] = useState(null);
+  const view = task ?? page.view;
   const [loaded] = useState(loadSaved);
   const [library, setLibrary] = useState(loaded.library);
   const [openId, setOpenId] = useState(null);
-  const [suggestion, setSuggestion] = useState(null);
   const [suggestionRest, setSuggestionRest] = useState(
     () => readSetting(SUGGESTION_REST_KEY, 10, value => Number.isInteger(value) && value >= 0 && value <= MAX_REST_SECONDS)
   );
@@ -166,7 +170,7 @@ export default function App() {
     setOpenId(id);
     setSession(start(steps, startedAt));
     setNow(startedAt);
-    setView('timer');
+    setTask('timer');
   };
 
   const togglePause = () => {
@@ -182,7 +186,7 @@ export default function App() {
   const editSequence = (id) => {
     setNotice(null);
     setOpenId(id);
-    setView('config');
+    setTask('config');
   };
 
   const addAndOpen = (sequence) => {
@@ -196,9 +200,10 @@ export default function App() {
     setSuggestionRest(seconds);
   };
 
-  const openSuggestion = (chosen) => {
-    setSuggestion(chosen);
-    setView('suggestion');
+  const copySuggestion = ({ suggestion }) => {
+    window.history.replaceState(null, '', '/');
+    setPage(pageAt('/'));
+    addAndOpen({ name: suggestion.name, steps: stepsOf(suggestion, suggestionRest) });
   };
 
   const deleteSequence = (id) => {
@@ -208,13 +213,39 @@ export default function App() {
     }
   };
 
-  const goToList = () => {
+  // Mostra a página do endereço atual, deixando a edição ou a sessão.
+  const showPage = () => {
     setNotice(null);
     setSession(null);
     // Uma sequência aberta e deixada sem etapas não vira item da lista.
     setLibrary(current => current.filter(sequence => sequence.steps.length > 0));
-    setView('landing');
+    setTask(null);
+    setPage(pageAt(window.location.pathname));
   };
+
+  const goTo = (path) => {
+    window.history.pushState({ from: page.path }, '', path);
+    showPage();
+  };
+
+  const goUp = (parent) => {
+    // Quem veio da página de cima volta a ela, sem empilhar endereços.
+    if (window.history.state?.from === parent) {
+      window.history.back();
+      return;
+    }
+    window.history.replaceState(null, '', parent);
+    showPage();
+  };
+
+  useEffect(() => {
+    window.addEventListener('popstate', showPage);
+    return () => window.removeEventListener('popstate', showPage);
+  }, []);
+
+  useEffect(() => {
+    document.title = page.title;
+  }, [page]);
 
   useEffect(() => {
     if (!isRunning) return;
@@ -251,24 +282,26 @@ export default function App() {
               onEdit={editSequence}
               onDelete={deleteSequence}
               onCreate={() => addAndOpen({ name: DEFAULT_NAME, steps: [] })}
-              onSuggestions={() => setView('suggestions')}
+              onNavigate={goTo}
             />
           ) : view === 'suggestions' ? (
             <SuggestionsPage
               key="suggestions"
               restSeconds={suggestionRest}
-              onOpen={openSuggestion}
-              onBack={goToList}
+              onNavigate={goTo}
+              onBack={() => goUp('/')}
             />
           ) : view === 'suggestion' ? (
             <SuggestionPage
               key="suggestion"
-              suggestion={suggestion}
+              suggestion={page.suggestion}
               restSeconds={suggestionRest}
               onChangeRest={changeSuggestionRest}
-              onUse={() => addAndOpen({ name: suggestion.name, steps: stepsOf(suggestion, suggestionRest) })}
-              onBack={() => setView('suggestions')}
+              onUse={() => copySuggestion(page)}
+              onBack={() => goUp('/alongamento')}
             />
+          ) : view === 'notFound' ? (
+            <NotFoundPage key="notFound" onNavigate={goTo} />
           ) : view === 'config' ? (
             <ConfigPage
               key="config"
@@ -281,7 +314,7 @@ export default function App() {
               onMove={moveActivity}
               onClear={clearAll}
               onStart={() => startSequence(openId)}
-              onBack={goToList}
+              onBack={showPage}
               notice={notice}
               onCloseNotice={() => setNotice(null)}
             />
@@ -290,7 +323,7 @@ export default function App() {
               key="completion"
               stepCount={session.steps.length}
               onRepeat={() => startSequence(openId)}
-              onBack={goToList}
+              onBack={showPage}
             />
           ) : (
             <TimerPage
@@ -300,7 +333,7 @@ export default function App() {
               onTogglePause={togglePause}
               isSoundOn={isSoundOn}
               onToggleSound={toggleSound}
-              onClose={goToList}
+              onClose={showPage}
               onSkip={() => updateSession(skip)}
               onStepBack={() => updateSession(back)}
             />

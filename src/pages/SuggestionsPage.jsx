@@ -2,7 +2,9 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
+import PageLink from '../components/PageLink';
 import { formatDuration, totalSeconds } from '../format';
+import { pathOf } from '../site/pages';
 import { stepsOf, SUGGESTIONS } from '../suggestions/suggestions';
 
 const SECTIONS = [
@@ -10,7 +12,7 @@ const SECTIONS = [
   { kind: 'region', title: 'Por região do corpo' },
 ];
 
-export default function SuggestionsPage({ restSeconds, onOpen, onBack }) {
+export default function SuggestionsPage({ restSeconds, onNavigate, onBack }) {
   return (
     <motion.div
       initial={{ opacity: 0, x: 20 }}
@@ -27,9 +29,10 @@ export default function SuggestionsPage({ restSeconds, onOpen, onBack }) {
             {hint && <p className="text-sm text-primary mt-0.5">{hint}</p>}
             <div className="mt-3 space-y-2">
               {SUGGESTIONS.filter(suggestion => suggestion.kind === kind).map(suggestion => (
-                <button
+                <PageLink
                   key={suggestion.name}
-                  onClick={() => onOpen(suggestion)}
+                  to={pathOf(suggestion)}
+                  onNavigate={onNavigate}
                   className="w-full min-h-14 flex items-center gap-3 px-4 py-3 rounded-xl border border-white/10 bg-white/5 text-left hover:border-primary/40 active:scale-[0.99] transition-all"
                 >
                   <span className="flex-1 font-semibold text-white">{suggestion.name}</span>{' '}
@@ -37,7 +40,7 @@ export default function SuggestionsPage({ restSeconds, onOpen, onBack }) {
                     {formatDuration(totalSeconds(stepsOf(suggestion, restSeconds)))}
                   </span>
                   <ChevronRight size={18} className="text-slate-500 shrink-0" />
-                </button>
+                </PageLink>
               ))}
             </div>
           </section>

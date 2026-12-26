@@ -93,8 +93,8 @@ test.describe('CronTask E2E Tests', () => {
 test('usar uma sugestão deixa a cópia pronta para iniciar, sem rolar a tela', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 }); // iPhone 13 no Safari
   await page.goto('http://localhost:5173/');
-  await page.click('button:has-text("Sugestões")');
-  await page.click('button:has-text("Corrida")');
+  await page.click('a:has-text("Sugestões")');
+  await page.click('a:has-text("Corrida")');
   await page.click('button:has-text("Usar esta sugestão")');
 
   await expect(page.locator('text=19 Etapas')).toBeVisible();

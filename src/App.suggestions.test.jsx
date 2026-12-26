@@ -4,31 +4,32 @@ import { describe, expect, test } from 'vitest'
 import App from './App'
 
 const press = (name) => userEvent.click(screen.getByRole('button', { name }))
+const follow = async (name) => userEvent.click(await screen.findByRole('link', { name }))
 const stepNames = () => screen.queryAllByRole('heading', { level: 4 }).map((heading) => heading.textContent)
 const sequenceNames = () => screen.queryAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)
 
 async function openSuggestion(name) {
-  await press('Sugestões')
-  await userEvent.click(await screen.findByRole('button', { name: new RegExp(`^${name}`) }))
+  await follow('Sugestões')
+  await follow(new RegExp(`^${name}`))
   await screen.findByRole('heading', { name, level: 1 })
 }
 
 describe('sugestões na tela', () => {
   test('mostra os alongamentos e o tempo total antes de usar', async () => {
     render(<App />)
-    await press('Sugestões')
+    await follow('Sugestões')
     expect(await screen.findByText('Faça depois do treino')).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: /^Corrida/ }))
+    await follow(/^Corrida/)
     await screen.findByRole('heading', { name: 'Corrida', level: 1 })
 
     expect(screen.getByText('5 min 45 s')).toBeInTheDocument()
     expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      'Panturrilha na parede30 s de cada lado',
-      'Afundo para o quadril30 s de cada lado',
-      'Quadríceps sentado20 s de cada lado',
-      'Posterior sentado30 s de cada lado',
-      'Glúteo sentado30 s de cada lado',
+      'Panturrilha na parede30 s de cada ladoApoie as mãos na parede e estique uma perna atrás, com o calcanhar no chão. Dobre o joelho da frente.',
+      'Afundo para o quadril30 s de cada ladoDê um passo largo à frente, apoie as mãos no chão e leve o quadril para baixo, com a outra perna esticada atrás.',
+      'Quadríceps sentado20 s de cada ladoSentado, dobre uma perna com o pé para trás e mantenha a outra esticada. Apoie as mãos atrás e incline o tronco devagar. Pare se o joelho incomodar.',
+      'Posterior sentado30 s de cada ladoSentado, estique uma perna e dobre a outra. Incline o tronco à frente, em direção ao pé esticado.',
+      'Glúteo sentado30 s de cada ladoSentado, abrace uma perna dobrada e traga-a em direção ao peito, com as costas retas.',
     ])
     expect(screen.getByText('Alongue até sentir uma leve tensão, sem dor.')).toBeInTheDocument()
   })
