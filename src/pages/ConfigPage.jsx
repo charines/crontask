@@ -44,7 +44,7 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(activities, null, 2));
     const downloadAnchorNode = document.createElement('a');
     downloadAnchorNode.setAttribute("href", dataStr);
-    downloadAnchorNode.setAttribute("download", "meu_treino.json");
+    downloadAnchorNode.setAttribute("download", "minha_sequencia.json");
     document.body.appendChild(downloadAnchorNode);
     downloadAnchorNode.click();
     downloadAnchorNode.remove();
@@ -101,7 +101,7 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
           <div className="flex gap-2">
             <button
               onClick={handleExport}
-              title="Exportar Treino"
+              title="Exportar Sequência"
               className="p-2 bg-primary/10 text-primary border border-primary/20 rounded-lg hover:bg-primary/20 transition-all"
             >
               <Download size={20} />
@@ -161,7 +161,7 @@ export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClea
                 <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${addInterval ? 'left-5' : 'left-1'}`} />
               </div>
               <div className="flex-1">
-                <span className="text-sm font-semibold text-slate-300">Adicionar intervalo</span>
+                <span className="text-sm font-semibold text-slate-300">Adicionar descanso</span>
                 <p className="text-[10px] text-primary/60">Após cada atividade</p>
               </div>
               <Coffee size={18} className={addInterval ? 'text-primary' : 'text-slate-500'} />

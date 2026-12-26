@@ -7,20 +7,23 @@ com estética glassmorphism dark. O fluxo principal:
 
 1. **LandingPage** — apresentação inicial.
 2. **ConfigPage** — montagem da lista de atividades (nome, duração,
-   intervalo entre etapas, opção "ambos os lados" para gerar duas
+   descanso entre etapas, opção "ambos os lados" para gerar duas
    atividades espelhadas), com import/export da lista em JSON.
 3. **TimerPage** — execução da sequência: countdown de preparação,
    transição automática entre atividades, alerta visual nos últimos
-   segundos, preview da próxima etapa, tela de conclusão.
+   segundos, preview da próxima etapa, pausar, pular e voltar.
+4. **CompletionPage** — conclusão da sessão, com repetir ou voltar.
 
 A configuração é persistida em `localStorage`, funcionando offline
 após o primeiro carregamento.
 
 ## Arquitetura
 
-- `src/App.jsx` — estado central e orquestração entre as views.
-- `src/pages/LandingPage.jsx`, `ConfigPage.jsx`, `TimerPage.jsx` —
-  views extraídas do `App.jsx` (ver commit `0564bc6`).
+- `src/session/session.js` — motor da sessão, puro (ver
+  `docs/adr/0001-sessao-segue-o-relogio-do-sistema.md`).
+- `src/App.jsx` — estado central, relógio e orquestração entre as views.
+- `src/pages/` — views: `LandingPage`, `ConfigPage`, `TimerPage` e
+  `CompletionPage`.
 - `src/index.css` — sistema de design (variáveis CSS, animações,
   glassmorphism).
 - `public/treino_alongamento.json` — rotina de alongamento padrão,

@@ -6,9 +6,9 @@ test.describe('CronTask E2E Tests', () => {
     await page.goto('http://localhost:5173/');
     // App now opens on LandingPage; navigate to ConfigPage first.
     await page.click('button:has-text("Começar Agora")');
-    // Disable the automatic rest-interval feature so activity counts
+    // Disable the automatic rest feature so activity counts
     // in this suite match one activity added = one entry in the list.
-    await page.click('text=Adicionar intervalo');
+    await page.click('text=Adicionar descanso');
   });
 
   test('should create a sequence and run it', async ({ page }) => {
@@ -36,7 +36,7 @@ test.describe('CronTask E2E Tests', () => {
     await page.waitForTimeout(6000);
 
     // 5. Verify first activity is running
-    await expect(page.locator('text=PROCESSO ATUAL')).toBeVisible();
+    await expect(page.locator('text=ATIVIDADE ATUAL')).toBeVisible();
     await expect(page.locator('text=Atividade 1')).toBeVisible();
     
     // 6. Check for next activity preview
@@ -51,12 +51,10 @@ test.describe('CronTask E2E Tests', () => {
     await expect(page.locator('text=Atividade 2')).toBeVisible();
 
     // 9. Wait for completion
-    // The sequence completion shows an alert in current implementation
-    // Adding listener before skip/timeout
-    page.on('dialog', dialog => dialog.accept());
-    await page.waitForTimeout(7000);
-    
-    // 10. Verify back to config screen
+    await expect(page.locator('text=Sequência concluída!')).toBeVisible({ timeout: 10000 });
+
+    // 10. Go back to config screen
+    await page.click('button:has-text("Voltar")');
     await expect(page.locator('text=Configurar Sequência')).toBeVisible();
   });
 

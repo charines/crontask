@@ -36,10 +36,12 @@ Charles.
 
 ## Arquitetura
 
-- `src/App.jsx` — motor central: estado da aplicação e alternância
-  entre as três views.
-- `src/pages/LandingPage.jsx`, `ConfigPage.jsx`, `TimerPage.jsx` —
-  views extraídas do `App.jsx` (refactor em `0564bc6`).
+- `src/session/session.js` — motor da sessão, puro: não conhece React nem
+  lê o relógio; toda função recebe `now`. Ver ADR 0001.
+- `src/App.jsx` — estado da aplicação, relógio (`Date.now`) e alternância
+  entre as views.
+- `src/pages/` — views: `LandingPage`, `ConfigPage`, `TimerPage` e
+  `CompletionPage`.
 - `public/treino_alongamento.json` — rotina padrão de alongamento,
   usada como import/export de exemplo.
 - `design_backup/` — propostas visuais originais (HTML/PNG), não faz
@@ -60,4 +62,4 @@ GitHub Issues de `charines/crontask`, via `gh` (na nuvem, só REST). Ver `docs/a
 
 ### Domain docs
 
-Single-context: `GLOSSARY.md` + `docs/adr/` na raiz, criados quando surgir o primeiro termo ou decisão. Ver `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` + `docs/adr/` na raiz. Ver `docs/agents/domain.md`.
