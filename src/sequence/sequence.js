@@ -1,14 +1,31 @@
+export const MAX_NAME_LENGTH = 180
+
 export function importSteps(text) {
   const items = JSON.parse(text)
   const errors = items.flatMap((item, index) => {
-    const problem = problemWith(item)
-    return problem ? [`Etapa ${index + 1}: ${problem}`] : []
+    const problems = problemsWith(item)
+    return problems.length > 0 ? [`Etapa ${index + 1}: ${problems.join(' e ')}`] : []
   })
   return { steps: items, errors }
 }
 
-function problemWith(item) {
-  if (item.name.trim() === '') return 'falta o nome'
-  if (item.durationSeconds === undefined) return 'falta a duração'
+function problemsWith(item) {
+  return [nameProblem(item?.name), durationProblem(item?.durationSeconds)].filter(Boolean)
+}
+
+function nameProblem(name) {
+  if (typeof name !== 'string' || name.trim() === '') return 'falta o nome'
+  if (name.trim().length > MAX_NAME_LENGTH) return `o nome passa de ${MAX_NAME_LENGTH} caracteres`
   return null
+}
+
+function durationProblem(value) {
+  if (value === undefined || value === null || value === '') return 'falta a duração'
+  const seconds = toSeconds(value)
+  if (!Number.isFinite(seconds) || seconds <= 0) return 'a duração precisa ser um número maior que zero'
+  return null
+}
+
+function toSeconds(value) {
+  return typeof value === 'number' || typeof value === 'string' ? Number(value) : NaN
 }
