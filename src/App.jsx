@@ -87,7 +87,7 @@ export default function App() {
       return;
     }
     setNotice(null);
-    if (activities.length > 0 && !window.confirm('Substituir a sequência atual?')) return;
+    if (!window.confirm('Substituir a sequência atual?')) return;
     setActivities(steps);
   };
 

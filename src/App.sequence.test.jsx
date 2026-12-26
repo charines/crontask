@@ -58,4 +58,14 @@ describe('sequência na tela', () => {
     await importFile('[{"name":"Salto","durationSeconds":5}]')
     await vi.waitFor(() => expect(stepNames()).toContain('Salto'))
   })
+
+  test('com a sequência vazia, importa sem perguntar', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    await openConfig()
+
+    await importFile('[{"name":"Salto","durationSeconds":5}]')
+
+    await vi.waitFor(() => expect(stepNames()).toEqual(['Salto']))
+    expect(confirm).not.toHaveBeenCalled()
+  })
 })
