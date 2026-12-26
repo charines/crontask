@@ -81,4 +81,10 @@ describe('importar uma sequência', () => {
     ])
     expect(importing([bad, bad, bad, bad, bad]).errors.at(-1)).toBe('E mais 2 etapas com erro')
   })
+
+  test('o lado acrescentado pelo app não conta no limite do nome', () => {
+    const name = `${'a'.repeat(180)} (Esquerdo)`
+
+    expect(importing([{ name, durationSeconds: 5 }])).toMatchObject({ errors: [], steps: [{ name }] })
+  })
 })
