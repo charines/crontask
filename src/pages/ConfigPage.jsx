@@ -14,12 +14,14 @@ import {
   Upload
 } from 'lucide-react';
 import Notice from '../components/Notice';
+import StepEditor from '../components/StepEditor';
 import { downloadText } from '../download';
 import { readSetting } from '../settings';
 import { durationProblem, MAX_NAME_LENGTH } from '../sequence/sequence';
 
-export default function ConfigPage({ sequenceName, onRename, activities, onAdd, onDelete, onMove, onClear, onStart, onBack, onImport, notice, onCloseNotice }) {
+export default function ConfigPage({ sequenceName, onRename, activities, onAdd, onChangeStep, onDelete, onMove, onClear, onStart, onBack, onImport, notice, onCloseNotice }) {
   const [sequenceDraft, setSequenceDraft] = useState(sequenceName);
+  const [editingId, setEditingId] = useState(null);
   const [name, setName] = useState('');
   const [duration, setDuration] = useState('');
   const [bothSides, setBothSides] = useState(false);
@@ -229,7 +231,7 @@ export default function ConfigPage({ sequenceName, onRename, activities, onAdd, 
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 key={activity.id}
-                className={`flex items-center gap-3 p-4 rounded-xl border transition-colors group ${
+                className={`relative flex items-center gap-3 p-4 rounded-xl border transition-colors group ${
                   activity.isBreak 
                     ? 'bg-amber-500/5 border-amber-500/20' 
                     : 'bg-primary/5 border-primary/10 hover:border-primary/30'
@@ -242,11 +244,29 @@ export default function ConfigPage({ sequenceName, onRename, activities, onAdd, 
                 }`}>
                   {activity.isBreak ? <Coffee size={14} /> : index + 1}
                 </div>
+                {editingId === activity.id ? (
+                  <StepEditor
+                    step={activity}
+                    onSave={(changes) => {
+                      if (onChangeStep(activity, changes)) setEditingId(null);
+                    }}
+                    onCancel={() => setEditingId(null)}
+                  />
+                ) : (<>
                 <div className="flex-1 min-w-0">
-                  <h4 className={`font-semibold text-sm truncate ${activity.isBreak ? 'text-amber-500' : ''}`}>{activity.name}</h4>
+                  <h4 className={`font-semibold text-sm truncate ${activity.isBreak ? 'text-amber-500' : ''}`}>
+                    {/* O toque vale na linha inteira. */}
+                    <button
+                      onClick={() => setEditingId(activity.id)}
+                      aria-label={`Ajustar ${activity.name}`}
+                      className="after:absolute after:inset-0"
+                    >
+                      {activity.name}
+                    </button>
+                  </h4>
                   <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">{activity.durationSeconds} segundos</p>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="relative z-10 flex items-center gap-1">
                   <button
                     onClick={() => onMove(activity.id, 'up')}
                     disabled={index === 0}
@@ -268,6 +288,7 @@ export default function ConfigPage({ sequenceName, onRename, activities, onAdd, 
                     <Trash2 size={16} />
                   </button>
                 </div>
+                </>)}
               </motion.div>
             ))}
             {activities.length === 0 && (

@@ -18,7 +18,7 @@ import {
   renameSequence,
   updateSteps
 } from './library/library';
-import { createSteps, importSteps } from './sequence/sequence';
+import { changeStep, createSteps, importSteps } from './sequence/sequence';
 import { back, pause, read, resume, skip, start } from './session/session';
 import { readSetting } from './settings';
 import { enableSound, playSound } from './sound';
@@ -101,6 +101,17 @@ export default function App() {
     }
     setNotice(null);
     setActivities(prev => [...prev, ...steps]);
+    return true;
+  };
+
+  const editStep = (original, changes) => {
+    const { step, errors } = changeStep(original, changes);
+    if (errors.length > 0) {
+      setNotice({ title: 'Etapa não alterada', lines: errors });
+      return false;
+    }
+    setNotice(null);
+    setActivities(steps => steps.map(current => (current.id === step.id ? step : current)));
     return true;
   };
 
@@ -260,6 +271,7 @@ export default function App() {
               onRename={name => setLibrary(current => renameSequence(current, openId, name))}
               activities={activities}
               onAdd={addSteps}
+              onChangeStep={editStep}
               onDelete={deleteActivity}
               onMove={moveActivity}
               onClear={clearAll}

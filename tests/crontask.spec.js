@@ -72,7 +72,7 @@ test.describe('CronTask E2E Tests', () => {
     await expect(page.locator('text=Tarefa Persistente')).toBeVisible();
     // "10 segundos" also appears in the footer's total-duration summary,
     // so scope the check to the activity row specifically.
-    await expect(page.locator('text=Tarefa Persistente').locator('..').locator('text=10 segundos')).toBeVisible();
+    await expect(page.locator('.group', { hasText: 'Tarefa Persistente' }).locator('text=10 segundos')).toBeVisible();
   });
 
   test('should clear all activities', async ({ page }) => {
