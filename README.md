@@ -14,7 +14,8 @@ Uma aplicação web moderna e minimalista para gerenciar sequências de atividad
   - Tela de conclusão, com opção de repetir.
 - 🚨 **Alertas Visuais**: A tela pulsa nos últimos 5 segundos de cada atividade para te alertar sem precisar olhar fixamente.
 - 🔮 **Previsão da Próxima Etapa**: Saiba o que vem a seguir através de um card informativo durante a sessão ativa.
-- 💾 **Persistência Local**: Suas configurações são salvas automaticamente no navegador (`localStorage`), funcionando totalmente offline após o primeiro carregamento.
+- 💾 **Persistência Local**: Sua sequência fica salva no navegador (`localStorage`). Para abrir o app é preciso internet.
+- 📱 **Tela Acesa**: O celular não apaga a tela durante a sessão, nos navegadores que permitem.
 
 ## 🛠️ Stack Tecnológica
 

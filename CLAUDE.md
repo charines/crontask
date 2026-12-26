@@ -42,6 +42,8 @@ Charles.
   formulário, pela importação e pela leitura dos dados salvos.
 - `src/App.jsx` — estado da aplicação, relógio (`Date.now`) e alternância
   entre as views.
+- `src/useScreenWakeLock.js` — mantém a tela acesa com a sessão correndo;
+  sem suporte do aparelho, não faz nada.
 - `src/pages/` — views: `LandingPage`, `ConfigPage`, `TimerPage` e
   `CompletionPage`.
 - `public/treino_alongamento.json` — rotina padrão de alongamento,
