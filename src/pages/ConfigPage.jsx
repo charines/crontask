@@ -15,16 +15,8 @@ import {
 } from 'lucide-react';
 import Notice from '../components/Notice';
 import { downloadText } from '../download';
+import { readSetting } from '../settings';
 import { durationProblem, MAX_NAME_LENGTH } from '../sequence/sequence';
-
-function readSetting(key, fallback, isValid) {
-  try {
-    const value = JSON.parse(localStorage.getItem(key));
-    return isValid(value) ? value : fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 export default function ConfigPage({ activities, onAdd, onDelete, onMove, onClear, onStart, onBack, onImport, notice, onCloseNotice, damagedCopy, onDiscardCopy }) {
   const [name, setName] = useState('');

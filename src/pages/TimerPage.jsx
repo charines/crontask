@@ -7,12 +7,14 @@ import {
   Pause,
   Play,
   ChevronRight,
-  Coffee
+  Coffee,
+  Volume2,
+  VolumeX
 } from 'lucide-react';
 
 const PREPARATION = { name: "Prepare-se!", durationSeconds: 5 };
 
-export default function TimerPage({ steps, reading, onTogglePause, onClose, onSkip, onStepBack }) {
+export default function TimerPage({ steps, reading, onTogglePause, onClose, onSkip, onStepBack, isSoundOn, onToggleSound }) {
   const isPreparation = reading.phase === 'preparation';
   const currentIndex = isPreparation ? -1 : reading.stepIndex;
   const timeLeft = reading.secondsLeft;
@@ -56,9 +58,16 @@ export default function TimerPage({ steps, reading, onTogglePause, onClose, onSk
         >
           <X size={24} />
         </button>
-        <h2 className="text-white text-lg font-bold leading-tight tracking-tight flex-1 text-center pr-12">
+        <h2 className="text-white text-lg font-bold leading-tight tracking-tight flex-1 text-center">
           {isPreparation ? 'Sessão Iniciando' : `${currentIndex + 1} de ${steps.length}`}
         </h2>
+        <button
+          onClick={onToggleSound}
+          aria-label={isSoundOn ? 'Desligar som' : 'Ligar som'}
+          className={`flex size-12 shrink-0 items-center justify-center rounded-full hover:bg-white/10 transition-colors ${isSoundOn ? 'text-white' : 'text-slate-500'}`}
+        >
+          {isSoundOn ? <Volume2 size={24} /> : <VolumeX size={24} />}
+        </button>
       </div>
 
       {/* Timer Area */}

@@ -7,9 +7,14 @@ import TimerPage from './pages/TimerPage';
 import CompletionPage from './pages/CompletionPage';
 import { createSteps, importSteps, readSavedSteps } from './sequence/sequence';
 import { back, pause, read, resume, skip, start } from './session/session';
+import { readSetting } from './settings';
+import { enableSound, playSound } from './sound';
 import { useScreenWakeLock } from './useScreenWakeLock';
+import { useSessionCues } from './useSessionCues';
+import { vibrate } from './vibration';
 
 const STORAGE_KEY = 'crontask_activities';
+const SOUND_KEY = 'crontask_sound';
 const DAMAGED_COPY_KEY = 'crontask_damaged_copy';
 const TICK_MS = 200;
 
@@ -33,6 +38,7 @@ export default function App() {
   const [loaded] = useState(loadSaved);
   const [activities, setActivities] = useState(loaded.steps);
   const [damagedCopy, setDamagedCopy] = useState(loaded.damagedCopy);
+  const [isSoundOn, setIsSoundOn] = useState(() => readSetting(SOUND_KEY, true, value => typeof value === 'boolean'));
   const [notice, setNotice] = useState(null);
   const [session, setSession] = useState(null);
   // Hora da última leitura. O tique só a atualiza; quem conta o tempo é a sessão.
@@ -43,6 +49,10 @@ export default function App() {
   const isRunning = reading !== null && !isCompleted && !reading.isPaused;
 
   useScreenWakeLock(isRunning);
+  useSessionCues(session, now, cue => {
+    if (isSoundOn) playSound(cue);
+    vibrate(cue);
+  });
 
   // Precisa vir antes do efeito que grava a sequência por cima dos dados estragados.
   useEffect(() => {
@@ -107,6 +117,7 @@ export default function App() {
 
   const startSequence = () => {
     if (activities.length === 0) return;
+    if (isSoundOn) enableSound();
     const startedAt = Date.now();
     setSession(start(activities, startedAt));
     setNow(startedAt);
@@ -115,6 +126,12 @@ export default function App() {
 
   const togglePause = () => {
     updateSession((current, at) => (read(current, at).isPaused ? resume(current, at) : pause(current, at)));
+  };
+
+  const toggleSound = () => {
+    if (!isSoundOn) enableSound();
+    localStorage.setItem(SOUND_KEY, JSON.stringify(!isSoundOn));
+    setIsSoundOn(!isSoundOn);
   };
 
   const goToConfig = () => {
@@ -181,6 +198,8 @@ export default function App() {
               steps={session.steps}
               reading={reading}
               onTogglePause={togglePause}
+              isSoundOn={isSoundOn}
+              onToggleSound={toggleSound}
               onClose={quitTimer}
               onSkip={() => updateSession(skip)}
               onStepBack={() => updateSession(back)}
