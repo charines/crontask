@@ -13,3 +13,24 @@ function uniqueName(library, name) {
   while (taken.has(`${name} ${number}`)) number += 1
   return `${name} ${number}`
 }
+
+export function markUsed(library, id) {
+  return [...library.filter((sequence) => sequence.id === id), ...library.filter((sequence) => sequence.id !== id)]
+}
+
+export function renameSequence(library, id, name) {
+  if (name.trim() === '') return library
+  return change(library, id, () => ({ name: name.trim() }))
+}
+
+export function removeSequence(library, id) {
+  return library.filter((sequence) => sequence.id !== id)
+}
+
+export function updateSteps(library, id, update) {
+  return change(library, id, ({ steps }) => ({ steps: update(steps) }))
+}
+
+function change(library, id, changes) {
+  return library.map((sequence) => (sequence.id === id ? { ...sequence, ...changes(sequence) } : sequence))
+}
