@@ -26,4 +26,19 @@ describe('importar uma sequência', () => {
 
     expect(errors).toEqual(['Etapa 2: falta o nome', 'Etapa 3: falta a duração'])
   })
+
+  test.each([
+    [{ durationSeconds: 5 }, 'falta o nome'],
+    [null, 'falta o nome e falta a duração'],
+    [{ name: 42, durationSeconds: 5 }, 'falta o nome'],
+    [{ name: 'A', durationSeconds: null }, 'falta a duração'],
+    [{ name: 'A', durationSeconds: '' }, 'falta a duração'],
+    [{ name: 'A', durationSeconds: 0 }, 'a duração precisa ser um número maior que zero'],
+    [{ name: 'A', durationSeconds: -3 }, 'a duração precisa ser um número maior que zero'],
+    [{ name: 'A', durationSeconds: '30s' }, 'a duração precisa ser um número maior que zero'],
+    [{ name: 'A', durationSeconds: [30] }, 'a duração precisa ser um número maior que zero'],
+    [{ name: 'a'.repeat(181), durationSeconds: 5 }, 'o nome passa de 180 caracteres'],
+  ])('recusa a etapa %j', (item, problem) => {
+    expect(importing([item]).errors).toEqual([`Etapa 1: ${problem}`])
+  })
 })
