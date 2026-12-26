@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { read, start } from './session'
+import { pause, read, start } from './session'
 
 const T0 = 1_000_000
 const at = (seconds) => T0 + seconds * 1000
@@ -46,5 +46,12 @@ describe('sessão', () => {
     expect(read(session, at(5))).toMatchObject({ stepIndex: 0, secondsLeft: 2 })
     expect(read(session, at(6.4))).toMatchObject({ stepIndex: 0, secondsLeft: 1 })
     expect(read(session, at(6.5))).toMatchObject({ stepIndex: 1, secondsLeft: 30 })
+  })
+
+  test('pausada, congela o tempo mesmo depois de uma ausência longa', () => {
+    const session = pause(start(SEQUENCE, T0), at(15))
+
+    expect(read(session, at(15))).toMatchObject({ phase: 'step', stepIndex: 0, secondsLeft: 20, isPaused: true })
+    expect(read(session, at(9000))).toMatchObject({ phase: 'step', stepIndex: 0, secondsLeft: 20, isPaused: true })
   })
 })
