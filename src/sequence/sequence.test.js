@@ -41,4 +41,13 @@ describe('importar uma sequência', () => {
   ])('recusa a etapa %j', (item, problem) => {
     expect(importing([item]).errors).toEqual([`Etapa 1: ${problem}`])
   })
+
+  test('normaliza a etapa: espaços, duração em texto e campos desconhecidos', () => {
+    const { steps, errors } = importing([
+      { name: ' Salto ', durationSeconds: '1.5', isBreak: 'não', cor: 'azul' },
+    ])
+
+    expect(errors).toEqual([])
+    expect(steps).toEqual([{ id: expect.any(String), name: 'Salto', durationSeconds: 1.5 }])
+  })
 })
