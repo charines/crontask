@@ -12,7 +12,7 @@ import { structuredDataOf } from './structuredData';
 
 const VIEWS = {
   landing: () => <LandingPage library={[]} />,
-  suggestions: () => <SuggestionsPage restSeconds={DEFAULT_REST_SECONDS} />,
+  suggestions: () => <SuggestionsPage restSeconds={DEFAULT_REST_SECONDS} chosen={[]} />,
   suggestion: ({ suggestion }) => <SuggestionPage suggestion={suggestion} restSeconds={DEFAULT_REST_SECONDS} />,
   about: () => <AboutPage />,
   notFound: () => <NotFoundPage />,

@@ -4,10 +4,11 @@ import { ChevronRight, Copy } from 'lucide-react';
 import HealthNotice from '../components/HealthNotice';
 import PageHeader from '../components/PageHeader';
 import PageLink from '../components/PageLink';
+import RestSlider from '../components/RestSlider';
 import StretchDrawing from '../components/StretchDrawing';
 import { formatDuration, totalSeconds } from '../format';
 import { pathOf } from '../site/pages';
-import { MAX_REST_SECONDS, relatedTo, stepsOf, stretchesOf } from '../suggestions/suggestions';
+import { relatedTo, stepsOf, stretchesOf } from '../suggestions/suggestions';
 
 export default function SuggestionPage({ suggestion, restSeconds, onChangeRest, onUse, onNavigate, onBack }) {
   return (
@@ -53,22 +54,7 @@ export default function SuggestionPage({ suggestion, restSeconds, onChangeRest, 
       </div>
 
       <div className="shrink-0 px-6 pt-4 pb-8 border-t border-white/10">
-        <div className="mb-3 px-1">
-          <div className="flex items-center justify-between">
-            <label htmlFor="suggestion-rest" className="text-sm font-medium text-slate-400">Descanso entre alongamentos</label>
-            <span className="text-base font-bold text-white">{restSeconds === 0 ? 'Sem descanso' : `${restSeconds} s`}</span>
-          </div>
-          <input
-            id="suggestion-rest"
-            type="range"
-            min="0"
-            max={MAX_REST_SECONDS}
-            step="5"
-            value={restSeconds}
-            onChange={(e) => onChangeRest(Number(e.target.value))}
-            className="w-full h-11 accent-primary"
-          />
-        </div>
+        <RestSlider seconds={restSeconds} onChange={onChangeRest} />
         <div className="flex items-center justify-between mb-4 px-1">
           <span className="text-sm font-medium text-slate-400">Tempo total</span>
           <span className="text-base font-bold text-primary">{formatDuration(totalSeconds(stepsOf(suggestion, restSeconds)))}</span>

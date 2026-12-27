@@ -32,6 +32,10 @@ _Avoid_: Biblioteca, favoritos
 Modelo pronto que o app oferece, por treino ou região do corpo. Nunca muda: usar uma sugestão é copiá-la para Minhas sequências.
 _Avoid_: Sequência padrão, template
 
+**Juntar sugestões**:
+Copiar uma ou mais sugestões, na ordem escolhida, para uma única sequência da pessoa. Cada alongamento entra uma vez só.
+_Avoid_: Carrinho, combo, mesclar
+
 **Alongamento**:
 Item do catálogo de sugestões, com número, tempo e lados. Na sequência, vira uma ou duas atividades.
 _Avoid_: Exercício

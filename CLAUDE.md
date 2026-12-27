@@ -43,7 +43,8 @@ Charles.
   formulário, pela importação e pela leitura dos dados salvos.
 - `src/library/library.js` — Minhas sequências: lista em ordem de uso, leitura
   dos dados salvos (inclusive do formato antigo) e arquivos. Pura.
-- `src/suggestions/suggestions.js` — catálogo de alongamentos e sugestões. Puro.
+- `src/suggestions/suggestions.js` — catálogo de alongamentos e sugestões, e a regra
+  de juntar várias em uma sequência. Puro. A tela é `src/components/JoinPanel.jsx`.
 - `src/site/pages.js` — as páginas públicas: endereço, título, descrição e imagem.
   Puro. `src/site/site.jsx` gera o HTML de cada uma no build (`scripts/prerender.mjs`,
   ver ADR 0003), com `sitemap.xml`, `robots.txt` e `404.html`;
