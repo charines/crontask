@@ -225,12 +225,15 @@ export function stepsOf(suggestion, restSeconds) {
   return joinSuggestions([suggestion], restSeconds).steps
 }
 
-// Cada alongamento entra uma vez só, onde aparece primeiro.
-export function joinSuggestions(suggestions, restSeconds) {
+// As etapas que entram depois de `current`, as que a sequência já tem. Cada alongamento
+// entra uma vez só, onde aparece primeiro.
+export function joinSuggestions(suggestions, restSeconds, current = []) {
   const chosen = suggestions.flatMap(({ numbers }) => numbers)
-  const numbers = [...new Set(chosen)]
+  const present = new Set(current.map(({ stretch }) => stretch))
+  const numbers = [...new Set(chosen)].filter((number) => !present.has(number))
+  const followsActivity = current.length > 0 && !current.at(-1).isBreak
   const steps = numbers.flatMap((number, index) => {
-    const needsRest = index > 0 && restSeconds > 0
+    const needsRest = restSeconds > 0 && (index > 0 || followsActivity)
     return [...(needsRest ? [breakStep('Descanso', restSeconds)] : []), ...sidesOf(STRETCHES.get(number))]
   })
   return { steps, added: numbers.length, repeated: chosen.length - numbers.length }

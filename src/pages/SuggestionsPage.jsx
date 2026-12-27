@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Check, ChevronRight } from 'lucide-react';
+import { ChevronRight, Plus } from 'lucide-react';
 import JoinPanel from '../components/JoinPanel';
 import PageHeader from '../components/PageHeader';
 import PageLink from '../components/PageLink';
@@ -25,12 +25,12 @@ function ChooseButton({ name, position, onClick }) {
         isChosen ? 'border-primary bg-primary text-background-dark' : 'border-white/20 text-slate-500 hover:border-primary/40'
       }`}
     >
-      {isChosen ? position : <Check size={20} />}
+      {isChosen ? position : <Plus size={20} />}
     </button>
   );
 }
 
-export default function SuggestionsPage({ restSeconds, chosen, onToggle, onChangeRest, onCreate, onNavigate, onBack }) {
+export default function SuggestionsPage({ restSeconds, chosen, onToggle, onChangeRest, library, onCreate, onAddTo, onNavigate, onBack }) {
   return (
     <motion.div
       initial={{ opacity: 0, x: 20 }}
@@ -72,7 +72,14 @@ export default function SuggestionsPage({ restSeconds, chosen, onToggle, onChang
       </div>
 
       {chosen.length > 0 && (
-        <JoinPanel chosen={chosen} restSeconds={restSeconds} onChangeRest={onChangeRest} onCreate={onCreate} />
+        <JoinPanel
+          chosen={chosen}
+          restSeconds={restSeconds}
+          onChangeRest={onChangeRest}
+          library={library}
+          onCreate={onCreate}
+          onAddTo={onAddTo}
+        />
       )}
     </motion.div>
   );

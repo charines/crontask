@@ -204,9 +204,14 @@ export default function App() {
     setSuggestionRest(seconds);
   };
 
-  const copySuggestions = (suggestions) => {
+  // A edição não tem endereço: ao sair dela, a pessoa volta ao início.
+  const leaveToHome = () => {
     window.history.replaceState(null, '', '/');
     setPage(pageAt('/'));
+  };
+
+  const copySuggestions = (suggestions) => {
+    leaveToHome();
     addAndOpen({ name: joinedName(suggestions), steps: joinSuggestions(suggestions, suggestionRest).steps });
   };
 
@@ -216,6 +221,13 @@ export default function App() {
 
   const joinChosen = () => {
     copySuggestions(chosen);
+    setChosen([]);
+  };
+
+  const addChosenTo = (id) => {
+    leaveToHome();
+    setLibrary(current => updateSteps(current, id, steps => [...steps, ...joinSuggestions(chosen, suggestionRest, steps).steps]));
+    editSequence(id);
     setChosen([]);
   };
 
@@ -303,7 +315,9 @@ export default function App() {
             chosen={chosen}
             onToggle={toggleChosen}
             onChangeRest={changeSuggestionRest}
+            library={library}
             onCreate={joinChosen}
+            onAddTo={addChosenTo}
             onNavigate={goTo}
             onBack={() => goUp('/')}
           />

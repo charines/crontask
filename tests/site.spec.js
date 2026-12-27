@@ -98,3 +98,23 @@ test('no celular estreito, nada da sugestão passa da borda', async ({ page }) =
     expect(await outside, path).toEqual([]);
   }
 });
+
+for (const viewport of [{ width: 390, height: 664 }, { width: 320, height: 568 }]) {
+  test(`juntar sugestões cabe em ${viewport.width} px, com as escolhidas à vista`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await openWith(page, { crontask_sequences: [{ id: 's', name: 'Treino A', steps: STEPS }] }, '/alongamento');
+    await page.getByRole('button', { name: 'Escolher Corrida' }).click();
+    await page.getByRole('button', { name: 'Escolher Musculação' }).click();
+    await expect(page.getByText('2 escolhidas, 8 min 55 s')).toBeInViewport({ ratio: 1 });
+    await page.getByRole('button', { name: 'Juntar' }).click();
+
+    await expect(page.getByRole('region', { name: 'Juntar sugestões' }).getByText('Corrida, Musculação')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: 'Criar uma nova' })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText('Entram 9 alongamentos. 2 repetidos ficam de fora.')).toBeInViewport({ ratio: 1 });
+    const widths = await page.evaluate(() => [...document.querySelectorAll('section *, a')].map((item) => item.getBoundingClientRect().right));
+    expect(Math.max(...widths)).toBeLessThanOrEqual(viewport.width);
+
+    await page.getByRole('button', { name: 'Adicionar', exact: true }).click();
+    await expect(page.getByLabel('Nome da sequência')).toHaveValue('Treino A');
+  });
+}

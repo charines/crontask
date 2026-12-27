@@ -86,4 +86,51 @@ describe('juntar sugestões na tela', () => {
     await follow('Sugestões')
     expect(await screen.findByRole('button', { name: 'Escolher Tronco' })).toHaveAttribute('aria-pressed', 'false')
   })
+
+  const TREINO = { id: 'a', name: 'Treino A', steps: [{ name: 'Prancha', durationSeconds: 40 }] }
+  const PESCOCO = { id: 'b', name: 'Meu pescoço', steps: [{ name: 'Pescoço', durationSeconds: 15, stretch: 1 }] }
+
+  test('quem não tem sequência só pode criar uma nova', async () => {
+    await openList()
+    await choose('Corrida')
+    await press('Juntar')
+
+    await screen.findByRole('button', { name: 'Criar uma nova' })
+    expect(screen.queryByLabelText('Adicionar a uma minha')).not.toBeInTheDocument()
+  })
+
+  test('adicionar a uma minha põe no fim, sem mudar o que já estava, e limpa a escolha', async () => {
+    await openList([PESCOCO, TREINO])
+    await choose('Tronco')
+    await press('Juntar')
+    await userEvent.selectOptions(screen.getByLabelText('Adicionar a uma minha'), 'Treino A')
+    expect(screen.getByText('Entram 2 alongamentos.')).toBeInTheDocument()
+    await press('Adicionar')
+
+    expect(await screen.findByLabelText('Nome da sequência')).toHaveValue('Treino A')
+    expect(stepNames()).toEqual([
+      'Prancha', 'Descanso', 'Inclinação lateral (Direito)', 'Trocar de lado', 'Inclinação lateral (Esquerdo)', 'Descanso', 'Cobra',
+    ])
+    expect(screen.getByText('40 segundos')).toBeInTheDocument()
+
+    await press('Voltar para a lista')
+    await screen.findByRole('heading', { name: 'Minhas sequências' })
+    expect(sequenceNames()).toEqual(['Meu pescoço', 'Treino A'])
+    await follow('Sugestões')
+    expect(await screen.findByRole('button', { name: 'Escolher Tronco' })).toBeInTheDocument()
+  })
+
+  test('avisa o que já está na sequência, e nada entra se já estiver tudo nela', async () => {
+    await openList([PESCOCO, TREINO])
+    await choose('Pescoço')
+    await press('Juntar')
+    expect(screen.getByText('Tudo o que você escolheu já está nesta sequência.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Adicionar' })).toBeDisabled()
+
+    await press('Fechar')
+    await choose('Tronco')
+    await press('Juntar')
+    expect(screen.getByText('Entram 2 alongamentos. 1 repetido fica de fora.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Adicionar' })).toBeEnabled()
+  })
 })

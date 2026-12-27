@@ -92,6 +92,28 @@ describe('juntar sugestões', () => {
     expect(steps.map((step) => step.name)).not.toContain('Descanso')
   })
 
+  const summary = (steps) => steps.map(({ name, durationSeconds }) => `${name} ${durationSeconds}`)
+  const PRANCHA = { id: 'p', name: 'Prancha', durationSeconds: 40 }
+  const PAUSA = { id: 'd', name: 'Descanso', durationSeconds: 7, isBreak: true }
+
+  test('ao continuar uma sequência, começa por um descanso, a menos que ela já termine em um', () => {
+    const next = (current, rest) => summary(joinSuggestions(pick('Peitoral e frente do ombro'), rest, current).steps).slice(0, 2)
+
+    expect(next([PRANCHA], 15)).toEqual(['Descanso 15', 'Braços para trás 20'])
+    expect(next([PRANCHA, PAUSA], 15)).toEqual(['Braços para trás 20', 'Descanso 15'])
+    expect(next([PRANCHA], 0)).toEqual(['Braços para trás 20', 'Peitoral com rotação (Direito) 20'])
+  })
+
+  test('o que a sequência já tem não entra de novo', () => {
+    const current = stepsOf(suggestion('Corrida'), 10)
+
+    const { steps, added, repeated } = joinSuggestions(pick('Musculação'), 10, current)
+    expect(stretches(steps)).toEqual([4, 7, 5, 20])
+    expect({ added, repeated }).toEqual({ added: 4, repeated: 2 })
+
+    expect(joinSuggestions(pick('Panturrilha', 'Flexor do quadril'), 10, current)).toEqual({ steps: [], added: 0, repeated: 2 })
+  })
+
   test('o nome diz o que foi juntado', () => {
     expect(joinedName(pick('Corrida'))).toBe('Corrida')
     expect(joinedName(pick('Corrida', 'Pescoço'))).toBe('Corrida + Pescoço')
