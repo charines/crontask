@@ -68,6 +68,23 @@ describe('páginas pelo endereço', () => {
     expect(screen.queryByRole('link', { name: 'Corrida' })).not.toBeInTheDocument()
   })
 
+  test.each([
+    ['sem sequências', '[]'],
+    ['com sequências', JSON.stringify([{ id: 's', name: 'Treino A', steps: [{ name: 'Prancha', durationSeconds: 30 }] }])],
+  ])('a tela principal convida pelo WhatsApp, %s', (_, saved) => {
+    localStorage.setItem('crontask_sequences', saved)
+    openAt('/')
+
+    const link = screen.getByRole('link', { name: 'Compartilhar no WhatsApp' })
+    const url = new URL(link.href)
+    expect(url.origin + url.pathname).toBe('https://wa.me/')
+    expect(url.searchParams.get('text')).toBe(
+      'Estou usando o CronTask para alongar: ele marca o tempo de cada posição, com desenhos. É grátis e não precisa de cadastro. https://crontask.6essh.com.br/'
+    )
+    // Em outra aba, para o app continuar aberto.
+    expect(link).toHaveAttribute('target', '_blank')
+  })
+
   test('endereço desconhecido leva ao início', async () => {
     openAt('/alongamento/xadrez')
     await title('Página não encontrada')
