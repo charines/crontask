@@ -50,6 +50,10 @@ describe('site gerado', () => {
     )
   })
 
+  test('o convite pelo WhatsApp já sai no HTML da página inicial', () => {
+    expect(fileOf('/')).toMatch(/<a href="https:\/\/wa\.me\/\?text=[^"]*crontask\.6essh\.com\.br/)
+  })
+
   test('cada sugestão leva à lista e a três outras sugestões', () => {
     for (const { path } of PAGES.filter(({ view }) => view === 'suggestion')) {
       const links = linksIn(fileOf(path))
