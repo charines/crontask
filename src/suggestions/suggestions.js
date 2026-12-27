@@ -222,10 +222,23 @@ export function relatedTo(suggestion, count = 3) {
 
 // Etapas novas a cada chamada: quem copia a sugestão pode alterá-las à vontade.
 export function stepsOf(suggestion, restSeconds) {
-  return stretchesOf(suggestion).flatMap((stretch, index) => {
+  return joinSuggestions([suggestion], restSeconds).steps
+}
+
+// Cada alongamento entra uma vez só, onde aparece primeiro.
+export function joinSuggestions(suggestions, restSeconds) {
+  const chosen = suggestions.flatMap(({ numbers }) => numbers)
+  const numbers = [...new Set(chosen)]
+  const steps = numbers.flatMap((number, index) => {
     const needsRest = index > 0 && restSeconds > 0
-    return [...(needsRest ? [breakStep('Descanso', restSeconds)] : []), ...sidesOf(stretch)]
+    return [...(needsRest ? [breakStep('Descanso', restSeconds)] : []), ...sidesOf(STRETCHES.get(number))]
   })
+  return { steps, added: numbers.length, repeated: chosen.length - numbers.length }
+}
+
+export function joinedName([first, ...others]) {
+  if (others.length === 0) return first.name
+  return `${first.name} + ${others.length === 1 ? others[0].name : others.length}`
 }
 
 function sidesOf({ number: stretch, name, seconds, bothSides }) {

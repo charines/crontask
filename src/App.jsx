@@ -28,7 +28,7 @@ import { back, pause, read, resume, skip, start } from './session/session';
 import { readSetting } from './settings';
 import { pageAt } from './site/pages';
 import { enableSound, playSound } from './sound';
-import { DEFAULT_REST_SECONDS, MAX_REST_SECONDS, stepsOf } from './suggestions/suggestions';
+import { DEFAULT_REST_SECONDS, joinedName, joinSuggestions, MAX_REST_SECONDS } from './suggestions/suggestions';
 import { useScreenWakeLock } from './useScreenWakeLock';
 import { useSessionCues } from './useSessionCues';
 import { vibrate } from './vibration';
@@ -68,6 +68,8 @@ export default function App() {
   const [suggestionRest, setSuggestionRest] = useState(
     () => readSetting(SUGGESTION_REST_KEY, DEFAULT_REST_SECONDS, value => Number.isInteger(value) && value >= 0 && value <= MAX_REST_SECONDS)
   );
+  // As sugestões marcadas para juntar, na ordem. Não ficam salvas.
+  const [chosen, setChosen] = useState([]);
   const [damagedCopy, setDamagedCopy] = useState(loaded.damagedCopy);
   const [isSoundOn, setIsSoundOn] = useState(() => readSetting(SOUND_KEY, true, value => typeof value === 'boolean'));
   const [notice, setNotice] = useState(null);
@@ -202,10 +204,19 @@ export default function App() {
     setSuggestionRest(seconds);
   };
 
-  const copySuggestion = ({ suggestion }) => {
+  const copySuggestions = (suggestions) => {
     window.history.replaceState(null, '', '/');
     setPage(pageAt('/'));
-    addAndOpen({ name: suggestion.name, steps: stepsOf(suggestion, suggestionRest) });
+    addAndOpen({ name: joinedName(suggestions), steps: joinSuggestions(suggestions, suggestionRest).steps });
+  };
+
+  const toggleChosen = (suggestion) => {
+    setChosen(current => (current.includes(suggestion) ? current.filter(other => other !== suggestion) : [...current, suggestion]));
+  };
+
+  const joinChosen = () => {
+    copySuggestions(chosen);
+    setChosen([]);
   };
 
   const deleteSequence = (id) => {
@@ -289,6 +300,10 @@ export default function App() {
           <SuggestionsPage
             key="suggestions"
             restSeconds={suggestionRest}
+            chosen={chosen}
+            onToggle={toggleChosen}
+            onChangeRest={changeSuggestionRest}
+            onCreate={joinChosen}
             onNavigate={goTo}
             onBack={() => goUp('/')}
           />
@@ -298,7 +313,7 @@ export default function App() {
             suggestion={page.suggestion}
             restSeconds={suggestionRest}
             onChangeRest={changeSuggestionRest}
-            onUse={() => copySuggestion(page)}
+            onUse={() => copySuggestions([page.suggestion])}
             onNavigate={goTo}
             onBack={() => goUp('/alongamento')}
           />
