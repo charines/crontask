@@ -62,4 +62,24 @@ describe('armazenamento do aparelho', () => {
     await press('Apagar Grande')
     expect(screen.queryByText(NOT_SAVING)).not.toBeInTheDocument()
   })
+
+  test('dados estragados sem espaço para a cópia ficam intactos até a pessoa decidir', async () => {
+    const damaged = `[${'x'.repeat(300)}`
+    localStorage.setItem('crontask_sequences', damaged)
+    limitStorage(500)
+    const app = render(<App />)
+    expect(await screen.findByText('Etapas salvas descartadas')).toBeInTheDocument()
+    expect(screen.getByText(NOT_SAVING)).toBeInTheDocument()
+
+    await importText(LIBRARY)
+    expect(await screen.findByRole('heading', { name: 'Treino A' })).toBeInTheDocument()
+    expect(saved()).toBe(damaged)
+    app.unmount()
+
+    render(<App />)
+    await importText(LIBRARY)
+    await press('Descartar cópia')
+    expect(saved()).toContain('Treino A')
+    expect(screen.queryByText(NOT_SAVING)).not.toBeInTheDocument()
+  })
 })
