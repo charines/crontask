@@ -16,9 +16,10 @@ import Notice from '../components/Notice';
 import StepEditor from '../components/StepEditor';
 import { downloadText } from '../download';
 import { readSetting } from '../settings';
+import { writeStored } from '../storage';
 import { durationProblem, MAX_NAME_LENGTH } from '../sequence/sequence';
 
-export default function ConfigPage({ sequenceName, onRename, activities, onAdd, onChangeStep, onDelete, onMove, onClear, onStart, onBack, notice, onCloseNotice }) {
+export default function ConfigPage({ sequenceName, onRename, activities, onAdd, onChangeStep, onDelete, onMove, onClear, onStart, onBack, saveWarning, notice, onCloseNotice }) {
   const [sequenceDraft, setSequenceDraft] = useState(sequenceName);
   const [editingId, setEditingId] = useState(null);
   const [name, setName] = useState('');
@@ -41,8 +42,8 @@ export default function ConfigPage({ sequenceName, onRename, activities, onAdd, 
     setBothSides(false);
     
     // Persist settings
-    localStorage.setItem('crontask_add_interval', JSON.stringify(addInterval));
-    localStorage.setItem('crontask_interval_duration', JSON.stringify(intervalDuration));
+    writeStored('crontask_add_interval', JSON.stringify(addInterval));
+    writeStored('crontask_interval_duration', JSON.stringify(intervalDuration));
   };
 
   const handleExport = () => {
@@ -74,6 +75,7 @@ export default function ConfigPage({ sequenceName, onRename, activities, onAdd, 
         )}
       </div>
 
+      {saveWarning}
       {notice && <Notice {...notice} onClose={onCloseNotice} />}
 
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-8">
@@ -181,7 +183,7 @@ export default function ConfigPage({ sequenceName, onRename, activities, onAdd, 
                     value={intervalDuration}
                     onChange={(e) => {
                       setIntervalDuration(e.target.value);
-                      localStorage.setItem('crontask_interval_duration', JSON.stringify(e.target.value));
+                      writeStored('crontask_interval_duration', JSON.stringify(e.target.value));
                     }}
                   />
                   <div className="flex items-center px-4 bg-primary/5 border border-l-0 border-primary/20 rounded-r-lg text-primary/60">

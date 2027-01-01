@@ -26,9 +26,10 @@ import {
 import { changeStep, createSteps } from './sequence/sequence';
 import { back, pause, read, resume, skip, start } from './session/session';
 import { readSetting } from './settings';
+import { readStored, removeStored, writeStored } from './storage';
 import { pageAt } from './site/pages';
 import { enableSound, playSound } from './sound';
-import { DEFAULT_REST_SECONDS, joinedName, joinSuggestions, MAX_REST_SECONDS } from './suggestions/suggestions';
+import { DEFAULT_REST_SECONDS, joinedName, joinSuggestions, MAX_REST_SECONDS, suggestionOf } from './suggestions/suggestions';
 import { useScreenWakeLock } from './useScreenWakeLock';
 import { useSessionCues } from './useSessionCues';
 import { vibrate } from './vibration';
@@ -40,17 +41,39 @@ const SOUND_KEY = 'crontask_sound';
 const DAMAGED_COPY_KEY = 'crontask_damaged_copy';
 const SUGGESTION_REST_KEY = 'crontask_suggestion_rest';
 const TICK_MS = 200;
+// Uma sequência tem poucos KB; acima disso, o arquivo não veio do app e não caberia no aparelho.
+const MAX_FILE_BYTES = 1024 * 1024;
+// O que impede de salvar, e o que dizer à pessoa.
+const SAVE_PROBLEMS = {
+  copy: [
+    'Falta espaço para guardar a cópia dos dados antigos.',
+    'Baixe a cópia e toque em “Descartar cópia” para voltar a salvar.'
+  ],
+  list: [
+    'O navegador está sem espaço ou não deixa o site guardar dados.',
+    'O que você mudar agora se perde ao fechar. Para não perder, salve as sequências em arquivo.'
+  ]
+};
+
+async function readFile(file) {
+  if (file.size > MAX_FILE_BYTES) return { sequences: [], errors: ['O arquivo passa de 1 MB'] };
+  try {
+    return importSequences(await file.text(), file.name);
+  } catch {
+    return { sequences: [], errors: ['Não deu para ler o arquivo'] };
+  }
+}
 
 function loadSaved() {
-  const saved = localStorage.getItem(LIBRARY_KEY);
-  const legacy = localStorage.getItem(LEGACY_KEY);
+  const saved = readStored(LIBRARY_KEY);
+  const legacy = readStored(LEGACY_KEY);
   const { library, errors } = readLibrary(saved, legacy);
   return { library, damagedCopy: errors.length > 0 ? { content: saved ?? legacy, errors } : loadDamagedCopy() };
 }
 
 function loadDamagedCopy() {
   try {
-    const { content, errors } = JSON.parse(localStorage.getItem(DAMAGED_COPY_KEY));
+    const { content, errors } = JSON.parse(readStored(DAMAGED_COPY_KEY));
     return typeof content === 'string' && Array.isArray(errors) ? { content, errors } : null;
   } catch {
     return null;
@@ -71,6 +94,8 @@ export default function App() {
   // As sugestões marcadas para juntar, na ordem. Não ficam salvas.
   const [chosen, setChosen] = useState([]);
   const [damagedCopy, setDamagedCopy] = useState(loaded.damagedCopy);
+  // Uma das chaves de SAVE_PROBLEMS, ou null com tudo salvo.
+  const [saveProblem, setSaveProblem] = useState(null);
   const [isSoundOn, setIsSoundOn] = useState(() => readSetting(SOUND_KEY, true, value => typeof value === 'boolean'));
   const [notice, setNotice] = useState(null);
   const [session, setSession] = useState(null);
@@ -91,17 +116,24 @@ export default function App() {
     vibrate(cue);
   });
 
-  // Precisa vir antes do efeito que grava a lista por cima dos dados estragados.
   useEffect(() => {
-    if (damagedCopy) localStorage.setItem(DAMAGED_COPY_KEY, JSON.stringify(damagedCopy));
-    else localStorage.removeItem(DAMAGED_COPY_KEY);
-  }, [damagedCopy]);
+    const save = () => {
+      // Sem a cópia guardada, gravar a lista apagaria o único original dos dados estragados.
+      if (damagedCopy && !writeStored(DAMAGED_COPY_KEY, JSON.stringify(damagedCopy))) return 'copy';
+      if (!writeStored(LIBRARY_KEY, JSON.stringify(library))) return 'list';
+      // Só depois de a lista estar gravada.
+      removeStored(LEGACY_KEY);
+      return null;
+    };
+    // Só depois de tentar gravar se sabe se o aparelho aceitou.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSaveProblem(save());
+  }, [library, damagedCopy]);
 
-  useEffect(() => {
-    localStorage.setItem(LIBRARY_KEY, JSON.stringify(library));
-    // Só depois de a lista estar gravada.
-    localStorage.removeItem(LEGACY_KEY);
-  }, [library]);
+  const discardDamagedCopy = () => {
+    removeStored(DAMAGED_COPY_KEY);
+    setDamagedCopy(null);
+  };
 
   const addSteps = (form) => {
     const { steps, errors } = createSteps(form);
@@ -125,8 +157,8 @@ export default function App() {
     return true;
   };
 
-  const importFile = (text, fileName) => {
-    const { sequences, errors } = importSequences(text, fileName);
+  const importFile = async (file) => {
+    const { sequences, errors } = await readFile(file);
     if (errors.length > 0) {
       setNotice({ title: 'Arquivo não importado', lines: errors });
       return;
@@ -183,7 +215,7 @@ export default function App() {
 
   const toggleSound = () => {
     if (!isSoundOn) enableSound();
-    localStorage.setItem(SOUND_KEY, JSON.stringify(!isSoundOn));
+    writeStored(SOUND_KEY, JSON.stringify(!isSoundOn));
     setIsSoundOn(!isSoundOn);
   };
 
@@ -200,7 +232,7 @@ export default function App() {
   };
 
   const changeSuggestionRest = (seconds) => {
-    localStorage.setItem(SUGGESTION_REST_KEY, JSON.stringify(seconds));
+    writeStored(SUGGESTION_REST_KEY, JSON.stringify(seconds));
     setSuggestionRest(seconds);
   };
 
@@ -283,6 +315,8 @@ export default function App() {
     };
   }, [isRunning]);
 
+  const saveWarning = saveProblem && <Notice title="Nada está sendo salvo" lines={SAVE_PROBLEMS[saveProblem]} />;
+
   return (
     <Shell>
       <AnimatePresence mode="wait" initial={false}>
@@ -296,8 +330,9 @@ export default function App() {
                 lines={damagedCopy.errors}
                 action={{ label: 'Baixar cópia', onClick: () => downloadText('copia_descartada.json', damagedCopy.content) }}
                 closeLabel="Descartar cópia"
-                onClose={() => setDamagedCopy(null)}
+                onClose={discardDamagedCopy}
               />}
+              {saveWarning}
               {notice && <Notice {...notice} onClose={() => setNotice(null)} />}
             </>}
             onImport={importFile}
@@ -348,6 +383,7 @@ export default function App() {
             onClear={clearAll}
             onStart={() => startSequence(openId)}
             onBack={showPage}
+            saveWarning={saveWarning}
             notice={notice}
             onCloseNotice={() => setNotice(null)}
           />
@@ -355,6 +391,7 @@ export default function App() {
           <CompletionPage
             key="completion"
             stepCount={session.steps.length}
+            suggestion={suggestionOf(session.steps)}
             onRepeat={() => startSequence(openId)}
             onBack={showPage}
           />

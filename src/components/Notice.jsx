@@ -1,6 +1,7 @@
 import React from 'react';
 import { TriangleAlert, X } from 'lucide-react';
 
+// Sem `onClose`, o aviso fica até a situação mudar.
 export default function Notice({ title, lines, action, closeLabel = 'Fechar aviso', onClose }) {
   return (
     <div role="alert" className="mx-4 mt-4 p-4 rounded-lg border border-amber-500/30 bg-amber-500/10 flex gap-3 shrink-0">
@@ -17,7 +18,7 @@ export default function Notice({ title, lines, action, closeLabel = 'Fechar avis
           </div>
         )}
       </div>
-      {!action && (
+      {!action && onClose && (
         <button
           onClick={onClose}
           aria-label={closeLabel}

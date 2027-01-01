@@ -1,11 +1,11 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Clock, Download, MessageCircle, Plus, Sparkles } from 'lucide-react';
+import { Clock, Download, Plus, Sparkles } from 'lucide-react';
 import ImportButton from '../components/ImportButton';
 import PageLink from '../components/PageLink';
 import SequenceCard from '../components/SequenceCard';
+import Share from '../components/Share';
 import { pathOf } from '../site/pages';
-import { WHATSAPP_INVITE_URL } from '../site/share';
 import { SUGGESTIONS } from '../suggestions/suggestions';
 
 const WORKOUTS = SUGGESTIONS.filter(({ kind }) => kind === 'workout');
@@ -111,15 +111,7 @@ export default function LandingPage({ library, notices, onStart, onEdit, onDelet
             </div>
           </nav>
         )}
-        <a
-          href={WHATSAPP_INVITE_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-slate-300 hover:text-white transition-colors"
-        >
-          <MessageCircle size={18} />
-          Compartilhar no WhatsApp
-        </a>
+        <Share />
         <PageLink
           to="/sobre"
           onNavigate={onNavigate}
