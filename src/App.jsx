@@ -55,6 +55,15 @@ const SAVE_PROBLEMS = {
   ]
 };
 
+async function readFile(file) {
+  if (file.size > MAX_FILE_BYTES) return { sequences: [], errors: ['O arquivo passa de 1 MB'] };
+  try {
+    return importSequences(await file.text(), file.name);
+  } catch {
+    return { sequences: [], errors: ['Não deu para ler o arquivo'] };
+  }
+}
+
 function loadSaved() {
   const saved = readStored(LIBRARY_KEY);
   const legacy = readStored(LEGACY_KEY);
@@ -149,9 +158,7 @@ export default function App() {
   };
 
   const importFile = async (file) => {
-    const { sequences, errors } = file.size > MAX_FILE_BYTES
-      ? { sequences: [], errors: ['O arquivo passa de 1 MB'] }
-      : importSequences(await file.text(), file.name);
+    const { sequences, errors } = await readFile(file);
     if (errors.length > 0) {
       setNotice({ title: 'Arquivo não importado', lines: errors });
       return;
