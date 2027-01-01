@@ -84,4 +84,58 @@ describe('compartilhar', () => {
 
     expect(await screen.findByText('Não deu para copiar. Selecione o endereço acima.')).toBeInTheDocument()
   })
+
+  describe('imagem para outros apps', () => {
+    const image = new Blob(['png'], { type: 'image/png' })
+    const stubImage = () => vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, blob: async () => image }))
+
+    test('no celular, abre o menu do aparelho com a imagem', async () => {
+      stubImage()
+      const share = vi.fn().mockResolvedValue()
+      stubNavigator({ share, canShare: ({ files }) => files.length === 1 })
+      openAt('/')
+      await press('Mais formas de compartilhar')
+      await press('Instagram e outros apps')
+
+      const [{ files }] = share.mock.calls[0]
+      expect(files[0]).toMatchObject({ name: 'crontask.png', type: 'image/png' })
+    })
+
+    test('desistir no menu do aparelho não mostra erro', async () => {
+      stubImage()
+      stubNavigator({ share: vi.fn().mockRejectedValue(new DOMException('', 'AbortError')), canShare: () => true })
+      openAt('/')
+      await press('Mais formas de compartilhar')
+      await press('Instagram e outros apps')
+
+      expect(screen.getByRole('status')).toBeEmptyDOMElement()
+    })
+
+    test('se o aparelho recusar, sugere baixar a imagem', async () => {
+      stubImage()
+      stubNavigator({ share: vi.fn().mockRejectedValue(new DOMException('', 'NotAllowedError')), canShare: () => true })
+      openAt('/')
+      await press('Mais formas de compartilhar')
+      await press('Instagram e outros apps')
+
+      expect(await screen.findByText('Não deu para abrir os outros apps. Baixe a imagem.')).toBeInTheDocument()
+    })
+
+    test('sem o menu do aparelho, resta baixar a imagem', async () => {
+      stubImage()
+      openAt('/')
+      await press('Mais formas de compartilhar')
+
+      const download = within(await panel()).getByRole('link', { name: 'Baixar imagem' })
+      expect(download).toHaveAttribute('href', '/compartilhar/convite.png')
+      expect(download).toHaveAttribute('download', 'crontask.png')
+      expect(screen.queryByRole('button', { name: 'Instagram e outros apps' })).not.toBeInTheDocument()
+    })
+  })
+
+  test('a página Sobre oferece o cartaz para imprimir', async () => {
+    openAt('/sobre')
+    const poster = await screen.findByRole('link', { name: 'Baixar o cartaz (PDF)' })
+    expect(poster).toHaveAttribute('href', '/compartilhar/cartaz.pdf')
+  })
 })
