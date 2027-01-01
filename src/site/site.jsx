@@ -19,6 +19,7 @@ const VIEWS = {
 };
 
 // Quem já tem sequências não vê a tela de boas-vindas antes de o app abrir.
+// Mudou o texto? O hash na CSP do vercel.json muda junto: o teste do site mostra o novo.
 const HIDE_WELCOME = `<script>
       try {
         var saved = localStorage.getItem('crontask_sequences') || localStorage.getItem('crontask_activities');

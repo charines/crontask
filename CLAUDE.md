@@ -85,6 +85,8 @@ autonomia, abaixo.
 
 ## Convenções
 
+- Os cabeçalhos de segurança ficam no `vercel.json` e valem também no `vite preview`.
+  A CSP só libera o próprio site: script ou serviço de fora precisa entrar nela.
 - Import/export de listas de atividades é feito em JSON — manter
   compatibilidade com o formato de `public/treino_alongamento.json` ao
   alterar a estrutura de dados de uma atividade.

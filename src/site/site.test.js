@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { stepsOf } from '../suggestions/suggestions'
@@ -151,5 +152,31 @@ describe('site gerado', () => {
     expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([1080, 1920])
     expect(readFileSync('public/compartilhar/cartaz.pdf', 'latin1')).toMatch(/^%PDF/)
     expect(fileOf('/sobre')).toContain('href="/compartilhar/cartaz.pdf"')
+  })
+})
+
+describe('cabeçalhos de segurança', () => {
+  const rules = JSON.parse(readFileSync('vercel.json', 'utf8')).headers ?? []
+  const headers = Object.fromEntries(rules.flatMap((rule) => rule.headers).map(({ key, value }) => [key, value]))
+
+  test('valem para todos os endereços', () => {
+    expect(rules.map(({ source }) => source)).toEqual(['/(.*)'])
+    expect(headers).toMatchObject({
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+    })
+    expect(headers['Permissions-Policy']).toContain('camera=()')
+  })
+
+  test('a CSP libera só o site e exatamente os scripts escritos nas páginas', () => {
+    const policy = headers['Content-Security-Policy'] ?? ''
+    const scripts = [...files.values()].flatMap((html) => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, code]) => code))
+    const hashes = new Set(scripts.map((code) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`))
+
+    expect(hashes.size).toBe(1)
+    expect(policy).toContain(`script-src 'self' ${[...hashes].join(' ')};`)
+    expect(policy).toContain("default-src 'self'")
+    expect(policy).toContain("frame-ancestors 'none'")
   })
 })
