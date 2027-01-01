@@ -118,3 +118,31 @@ for (const viewport of [{ width: 390, height: 664 }, { width: 320, height: 568 }
     await expect(page.getByLabel('Nome da sequência')).toHaveValue('Treino A');
   });
 }
+
+for (const viewport of [{ width: 390, height: 664 }, { width: 320, height: 568 }]) {
+  test(`compartilhar cabe em ${viewport.width} px, na conclusão e na página Sobre`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const openSharing = async () => {
+      await page.getByRole('button', { name: 'Mais formas de compartilhar' }).click();
+      const qr = page.getByRole('img', { name: 'QR code que abre o CronTask' });
+      await qr.scrollIntoViewIfNeeded();
+      await expect(qr).toBeInViewport({ ratio: 1 });
+      expect(await qr.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+      const rights = await page.getByRole('region', { name: 'Mais formas de compartilhar' }).locator('*').evaluateAll(
+        (items) => items.map((item) => item.getBoundingClientRect().right)
+      );
+      expect(Math.max(...rights)).toBeLessThanOrEqual(viewport.width);
+    };
+
+    await openWith(page, {}, '/sobre');
+    await openSharing();
+
+    await openWith(page, { crontask_sequences: [{ id: 's', name: 'Treino A', steps: STEPS }] });
+    await page.click('[aria-label="Iniciar Treino A"]');
+    for (let skipped = 0; skipped <= STEPS.length; skipped += 1) await page.click('[aria-label="Pular etapa"]');
+    await expect(page.getByRole('heading', { name: 'Sequência concluída!' })).toBeInViewport({ ratio: 1 });
+    await openSharing();
+    await page.getByRole('link', { name: 'Baixar imagem' }).scrollIntoViewIfNeeded();
+    await expect(page.getByRole('link', { name: 'Baixar imagem' })).toBeInViewport({ ratio: 1 });
+  });
+}
