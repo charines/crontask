@@ -7,7 +7,7 @@ export default function ImportButton({ onImport }) {
     const [file] = input.files;
     if (!file) return;
 
-    onImport(await file.text(), file.name);
+    await onImport(file);
     // Sem isto, escolher de novo o mesmo arquivo, já corrigido, não faria nada.
     input.value = '';
   };

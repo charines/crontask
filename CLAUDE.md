@@ -88,6 +88,7 @@ autonomia, abaixo.
   variante `short:` do Tailwind compacta o timer em telas baixas.
 - Persistência é só `localStorage` — não há backend. Dados salvos podem vir
   estragados: ler sempre com tratamento, nunca com `JSON.parse` direto.
+  O navegador também pode bloquear ou encher: ler e gravar só por `src/storage.js`.
 
 ## Agent skills
 
