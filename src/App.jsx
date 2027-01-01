@@ -29,7 +29,7 @@ import { readSetting } from './settings';
 import { readStored, removeStored, writeStored } from './storage';
 import { pageAt } from './site/pages';
 import { enableSound, playSound } from './sound';
-import { DEFAULT_REST_SECONDS, joinedName, joinSuggestions, MAX_REST_SECONDS } from './suggestions/suggestions';
+import { DEFAULT_REST_SECONDS, joinedName, joinSuggestions, MAX_REST_SECONDS, suggestionOf } from './suggestions/suggestions';
 import { useScreenWakeLock } from './useScreenWakeLock';
 import { useSessionCues } from './useSessionCues';
 import { vibrate } from './vibration';
@@ -391,6 +391,7 @@ export default function App() {
           <CompletionPage
             key="completion"
             stepCount={session.steps.length}
+            suggestion={suggestionOf(session.steps)}
             onRepeat={() => startSequence(openId)}
             onBack={showPage}
           />

@@ -18,6 +18,7 @@ Uma aplicação web moderna e minimalista para gerenciar sequências de atividad
 - 🔔 **Avisos Sonoros**: Bipes nos 3 segundos finais, na troca de etapa e na conclusão, por cima da sua música. No iPhone, a chave de silencioso precisa estar desligada. No Android, também vibra.
 - 🤸 **Sugestões de Alongamento**: 14 modelos por treino ou região do corpo. Usar um modelo cria uma cópia sua, que você ajusta à vontade.
 - 🗂️ **Minhas Sequências**: Guarde várias, com nome, e salve todas em um arquivo para levar a outro aparelho.
+- 📣 **Indicação**: Convide pelo WhatsApp, por QR code, link ou imagem, e baixe o cartaz A4 para o espaço de treino.
 - 📱 **Tela Acesa**: O celular não apaga a tela durante a sessão, nos navegadores que permitem.
 
 ## 🛠️ Stack Tecnológica

@@ -61,6 +61,10 @@ autonomia, abaixo.
   `src/site/structuredData.js` traz os dados estruturados (só fatos comprováveis). Não ler `window` nem
   `localStorage` ao renderizar `LandingPage`, `Suggestion*Page` e `AboutPage`.
 - `scripts/share-images.mjs` — rodar à mão quando um desenho ou título mudar.
+- `src/site/share.js` — a indicação: endereço e mensagem do convite. Puro. A tela é
+  `src/components/Share.jsx`. O QR code, a imagem em pé e o cartaz saem de
+  `scripts/share-invite.mjs`, rodado à mão quando o endereço, um desenho ou
+  um texto mudar.
 - `src/drawings/` — `poses.js` tem os 30 desenhos, em dados, pelo número do
   alongamento; `drawings.js` decide o que o timer desenha em cada etapa. Puros.
   Quem pinta é `src/components/StretchDrawing.jsx`. Só desenhos originais.

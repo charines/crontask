@@ -44,6 +44,10 @@ _Avoid_: Exercício
 O endereço público de uma sugestão, como `/alongamento/corrida`. Editar e treinar não têm endereço.
 _Avoid_: Landing, artigo
 
+**Indicação**:
+Convite para outra pessoa usar o CronTask, por mensagem, QR code, imagem ou cartaz. Nunca leva as sequências de quem indica.
+_Avoid_: Divulgação, referral
+
 **Desenho**:
 Figura original de um alongamento, espelhada no lado esquerdo. A atividade encontra o seu pelo número do alongamento.
 _Avoid_: Imagem, foto
