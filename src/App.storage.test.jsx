@@ -82,4 +82,35 @@ describe('armazenamento do aparelho', () => {
     expect(saved()).toContain('Treino A')
     expect(screen.queryByText(NOT_SAVING)).not.toBeInTheDocument()
   })
+
+  test('o aviso aparece também na edição, e diz que as mudanças se perdem', async () => {
+    localStorage.setItem('crontask_sequences', LIBRARY)
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('cheio', 'QuotaExceededError') })
+    render(<App />)
+    await press('Editar Treino A')
+    await screen.findByLabelText('Nome da sequência')
+
+    expect(screen.getByText(NOT_SAVING)).toBeInTheDocument()
+    expect(screen.getByText(/se perde ao fechar/)).toBeInTheDocument()
+  })
+
+  test('com a cópia guardada e sem espaço só para a lista, o aviso fala das mudanças, não da cópia', async () => {
+    localStorage.setItem('crontask_damaged_copy', JSON.stringify({ content: 'x'.repeat(200), errors: ['Estragado'] }))
+    limitStorage(400)
+    render(<App />)
+    await importText(JSON.stringify([{ name: 'Grande', steps: Array(10).fill({ name: 'Salto', durationSeconds: 3 }) }]))
+
+    expect(await screen.findByText(/se perde ao fechar/)).toBeInTheDocument()
+    expect(screen.queryByText(/Falta espaço para guardar a cópia/)).not.toBeInTheDocument()
+  })
+
+  test('mexer na lista em uma aba não apaga a cópia guardada por outra', async () => {
+    render(<App />)
+    const copy = JSON.stringify({ content: '[x', errors: ['Estragado'] })
+    localStorage.setItem('crontask_damaged_copy', copy)
+    await importText(LIBRARY)
+    await screen.findByRole('heading', { name: 'Treino A' })
+
+    expect(localStorage.getItem('crontask_damaged_copy')).toBe(copy)
+  })
 })
