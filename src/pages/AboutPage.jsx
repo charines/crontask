@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import HealthNotice from '../components/HealthNotice';
 import PageHeader from '../components/PageHeader';
 import PageLink from '../components/PageLink';
+import Share from '../components/Share';
 
 function Section({ title, children }) {
   return (
@@ -74,6 +75,13 @@ export default function AboutPage({ onNavigate, onBack }) {
           </p>
         </Section>
 
+        <Section title="Para o seu espaço de treino">
+          <p>Imprima o cartaz em A4, com o QR code que abre o CronTask, e deixe onde as pessoas alongam.</p>
+          <a href="/compartilhar/cartaz.pdf" className="inline-flex min-h-11 items-center font-semibold text-primary underline">
+            Baixar o cartaz (PDF)
+          </a>
+        </Section>
+
         <PageLink
           to="/alongamento"
           onNavigate={onNavigate}
@@ -81,6 +89,9 @@ export default function AboutPage({ onNavigate, onBack }) {
         >
           Ver alongamentos
         </PageLink>
+        <div className="mt-4">
+          <Share />
+        </div>
       </div>
     </motion.div>
   );

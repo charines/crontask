@@ -145,6 +145,14 @@ describe('site gerado', () => {
     expect(existsSync(`public${only(home, /<link rel="apple-touch-icon" href="(.*?)"/g)}`)).toBe(true)
     expect(home).not.toMatch(/user-scalable=no|maximum-scale/)
   })
+
+  test('o material da indicação existe: QR code, imagem em pé e cartaz A4', () => {
+    expect(readFileSync('public/compartilhar/qr.svg', 'utf8')).toMatch(/^<svg/)
+    const image = readFileSync('public/compartilhar/convite.png')
+    expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([1080, 1920])
+    expect(readFileSync('public/compartilhar/cartaz.pdf', 'latin1')).toMatch(/^%PDF/)
+    expect(fileOf('/sobre')).toContain('href="/compartilhar/cartaz.pdf"')
+  })
 })
 
 describe('cabeçalhos de segurança', () => {
