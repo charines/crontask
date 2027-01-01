@@ -47,6 +47,10 @@ const NOT_SAVING_LINES = [
   'O navegador está sem espaço ou não deixa o site guardar dados.',
   'O que você mudar agora se perde ao fechar. Para não perder, use “Salvar todas em arquivo”.'
 ];
+const COPY_PENDING_LINES = [
+  'Falta espaço para guardar a cópia dos dados antigos.',
+  'Baixe a cópia e toque em “Descartar cópia” para voltar a salvar.'
+];
 
 function loadSaved() {
   const saved = readStored(LIBRARY_KEY);
@@ -99,20 +103,17 @@ export default function App() {
     vibrate(cue);
   });
 
-  // Precisa vir antes do efeito que grava a lista por cima dos dados estragados.
   useEffect(() => {
-    if (damagedCopy) writeStored(DAMAGED_COPY_KEY, JSON.stringify(damagedCopy));
-    else removeStored(DAMAGED_COPY_KEY);
-  }, [damagedCopy]);
-
-  useEffect(() => {
-    const wasSaved = writeStored(LIBRARY_KEY, JSON.stringify(library));
+    // Sem a cópia guardada, gravar a lista apagaria o único original dos dados estragados.
+    const isCopySafe = damagedCopy ? writeStored(DAMAGED_COPY_KEY, JSON.stringify(damagedCopy)) : true;
+    if (!damagedCopy) removeStored(DAMAGED_COPY_KEY);
+    const wasSaved = isCopySafe && writeStored(LIBRARY_KEY, JSON.stringify(library));
     // Só depois de a lista estar gravada.
     if (wasSaved) removeStored(LEGACY_KEY);
     // Só depois de tentar gravar se sabe se o aparelho aceitou.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsSaving(wasSaved);
-  }, [library]);
+  }, [library, damagedCopy]);
 
   const addSteps = (form) => {
     const { steps, errors } = createSteps(form);
@@ -311,7 +312,7 @@ export default function App() {
                 closeLabel="Descartar cópia"
                 onClose={() => setDamagedCopy(null)}
               />}
-              {!isSaving && <Notice title="Nada está sendo salvo" lines={NOT_SAVING_LINES} />}
+              {!isSaving && <Notice title="Nada está sendo salvo" lines={damagedCopy ? COPY_PENDING_LINES : NOT_SAVING_LINES} />}
               {notice && <Notice {...notice} onClose={() => setNotice(null)} />}
             </>}
             onImport={importFile}
