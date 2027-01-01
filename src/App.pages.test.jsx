@@ -122,4 +122,12 @@ describe('páginas pelo endereço', () => {
     await follow('Voltar para o início')
     await title(HOME)
   })
+
+  test('a página Sobre diz o que é registrado de quem visita e com quem falar', async () => {
+    openAt('/sobre')
+    expect(await screen.findByRole('heading', { name: 'Privacidade' })).toBeInTheDocument()
+    expect(screen.getByText(/não tem cadastro, anúncios nem rastreadores/)).toBeInTheDocument()
+    expect(screen.getByText(/endereço IP/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'site da 6ESSH' })).toHaveAttribute('href', 'https://6essh.com.br')
+  })
 })

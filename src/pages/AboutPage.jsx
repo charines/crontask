@@ -53,6 +53,18 @@ export default function AboutPage({ onNavigate, onBack }) {
           </p>
         </Section>
 
+        <Section title="Privacidade">
+          <p>O CronTask não tem cadastro, anúncios nem rastreadores.</p>
+          <p>
+            Para entregar as páginas, a Vercel, que hospeda o site, recebe dados técnicos de cada acesso, como o endereço IP,
+            a localização aproximada e o tipo de aparelho.
+          </p>
+          <p>
+            Para dúvidas ou pedidos sobre os seus dados, fale com a gente pelo{' '}
+            <a href="https://6essh.com.br" className="font-semibold text-primary underline">site da 6ESSH</a>.
+          </p>
+        </Section>
+
         <Section title="Alongue com cuidado">
           <HealthNotice />
         </Section>
