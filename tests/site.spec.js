@@ -65,6 +65,24 @@ test.describe('site gerado', () => {
     await context.close();
   });
 
+  test('com os cabeçalhos de segurança, o app funciona sem nada bloqueado', async ({ page }) => {
+    const blocked = [];
+    page.on('console', (message) => /Content Security Policy/i.test(message.text()) && blocked.push(message.text()));
+    await openWith(page, {}, '/alongamento/pescoco');
+    const response = await page.reload();
+    expect(response.headers()['content-security-policy']).toContain("default-src 'self'");
+
+    await page.click('button:has-text("Usar esta sugestão")');
+    const download = page.waitForEvent('download');
+    await page.getByTitle('Exportar Sequência').click();
+    expect((await download).suggestedFilename()).toBe('Pescoço.json');
+    await page.click('button:has-text("Iniciar Sequência")');
+    await expect(page.locator('text=Sessão Iniciando')).toBeVisible();
+    await openWith(page, { crontask_sequences: [{ id: 's', name: 'Treino A', steps: STEPS }] });
+    await expect(page.getByRole('heading', { name: 'Treino A' })).toBeVisible();
+    expect(blocked).toEqual([]);
+  });
+
   test('quem tem sequências não vê as boas-vindas antes de o app abrir', async ({ page }) => {
     await openWith(page, { crontask_sequences: [{ id: 's', name: 'Treino A', steps: STEPS }] });
     await page.route('**/assets/*.js', (route) => route.abort());
