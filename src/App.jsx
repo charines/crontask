@@ -26,9 +26,9 @@ import {
 import { changeStep, createSteps } from './sequence/sequence';
 import { back, pause, read, resume, skip, start } from './session/session';
 import { readSetting } from './settings';
+import { readStored, removeStored, writeStored } from './storage';
 import { pageAt } from './site/pages';
 import { enableSound, playSound } from './sound';
-import { readStored, removeStored, writeStored } from './storage';
 import { DEFAULT_REST_SECONDS, joinedName, joinSuggestions, MAX_REST_SECONDS } from './suggestions/suggestions';
 import { useScreenWakeLock } from './useScreenWakeLock';
 import { useSessionCues } from './useSessionCues';
