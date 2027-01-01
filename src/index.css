@@ -1,8 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
 @import "tailwindcss";
 /* Textos das skills não são fonte de classes. */
 @source not "../vendor";
+
+/* A fonte vem do próprio site: nenhum visitante é enviado ao Google. Só o alfabeto latino. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+}
 
 @theme {
   --color-primary: #11d473;
