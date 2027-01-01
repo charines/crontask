@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
-import { Copy, MessageCircle, QrCode } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Copy, Download, MessageCircle, QrCode, Share2 } from 'lucide-react';
 import { inviteTo } from '../site/share';
 
 const ACTION = 'flex w-full min-h-11 items-center justify-center gap-2 text-sm font-semibold text-slate-300 hover:text-white transition-colors';
+const IMAGE = { path: '/compartilhar/convite.png', name: 'crontask.png' };
 const TITLE = 'Mais formas de compartilhar';
 
 // Fica no corpo da página, sem janela por cima do treino.
@@ -26,14 +27,25 @@ export default function Share({ suggestion }) {
 }
 
 function SharePanel({ url }) {
-  const [copyResult, setCopyResult] = useState('');
+  const [result, setResult] = useState('');
+  const shareableImage = useShareableImage();
 
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(url);
-      setCopyResult('Link copiado.');
+      setResult('Link copiado.');
     } catch {
-      setCopyResult('Não deu para copiar. Selecione o endereço acima.');
+      setResult('Não deu para copiar. Selecione o endereço acima.');
+    }
+  };
+
+  const shareImage = async () => {
+    try {
+      await navigator.share({ files: [shareableImage] });
+      setResult('');
+    } catch (error) {
+      // AbortError: a pessoa desistiu no menu.
+      if (error.name !== 'AbortError') setResult('Não deu para abrir os outros apps. Baixe a imagem.');
     }
   };
 
@@ -46,7 +58,42 @@ function SharePanel({ url }) {
         <Copy size={18} />
         Copiar link
       </button>
-      <p role="status" className="text-sm text-slate-300">{copyResult}</p>
+      {shareableImage && (
+        <button onClick={shareImage} className={ACTION}>
+          <Share2 size={18} />
+          Instagram e outros apps
+        </button>
+      )}
+      <a href={IMAGE.path} download={IMAGE.name} className={ACTION}>
+        <Download size={18} />
+        Baixar imagem
+      </a>
+      <p role="status" className="text-sm text-slate-300">{result}</p>
     </section>
   );
+}
+
+// A imagem do convite, se o aparelho puder enviá-la a outros apps. Vem antes do toque:
+// o iPhone só abre o menu logo depois dele, sem esperar a imagem chegar.
+function useShareableImage() {
+  const [image, setImage] = useState(null);
+
+  useEffect(() => {
+    if (!navigator.canShare) return;
+    let isGone = false;
+    const load = async () => {
+      try {
+        const response = await fetch(IMAGE.path);
+        if (!response.ok) return;
+        const file = new File([await response.blob()], IMAGE.name, { type: 'image/png' });
+        if (!isGone && navigator.canShare({ files: [file] })) setImage(file);
+      } catch {
+        // Sem a imagem, resta baixar.
+      }
+    };
+    load();
+    return () => { isGone = true; };
+  }, []);
+
+  return image;
 }
