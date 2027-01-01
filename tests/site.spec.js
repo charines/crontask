@@ -53,6 +53,22 @@ test('endereço desconhecido mostra a página de erro', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Página não encontrada' })).toBeVisible();
 });
 
+test('abrir o app não chama outros sites, e a fonte vem do próprio', async ({ page }) => {
+  const outside = [];
+  page.on('request', (request) => {
+    const { protocol, origin } = new URL(request.url());
+    if (protocol.startsWith('http') && origin !== APP) outside.push(origin);
+  });
+  for (const path of ['/', '/alongamento/corrida', '/sobre']) await openWith(page, {}, path);
+  const fonts = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter(({ status }) => status === 'loaded').map(({ family }) => family.replaceAll('"', ''));
+  });
+
+  expect(outside).toEqual([]);
+  expect(fonts).toContain('Inter');
+});
+
 test.describe('site gerado', () => {
   test.skip(!process.env.BUILT_SITE, 'só vale para o resultado do build');
 
@@ -136,19 +152,3 @@ for (const viewport of [{ width: 390, height: 664 }, { width: 320, height: 568 }
     await expect(page.getByLabel('Nome da sequência')).toHaveValue('Treino A');
   });
 }
-
-test('abrir o app não chama outros sites, e a fonte vem do próprio', async ({ page }) => {
-  const outside = [];
-  page.on('request', (request) => {
-    const { protocol, origin } = new URL(request.url());
-    if (protocol.startsWith('http') && origin !== APP) outside.push(origin);
-  });
-  for (const path of ['/', '/alongamento/corrida', '/sobre']) await openWith(page, {}, path);
-  const fonts = await page.evaluate(async () => {
-    await document.fonts.ready;
-    return [...document.fonts].filter(({ status }) => status === 'loaded').map(({ family }) => family.replaceAll('"', ''));
-  });
-
-  expect(outside).toEqual([]);
-  expect(fonts).toContain('Inter');
-});
