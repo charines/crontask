@@ -25,6 +25,8 @@ autonomia, abaixo.
   - **Para subir:** ter CI no GitHub, com testes e build em todo PR, e uma retro
     com o Charles.
 - **Antes do PR:** `./scripts/preflight.sh` passando.
+- **CI:** o GitHub Actions (`.github/workflows/ci.yml`) roda o `preflight.sh` em todo PR.
+  Não dizer que os testes passaram no PR sem o check `ci` verde.
 
 ## Stack
 
