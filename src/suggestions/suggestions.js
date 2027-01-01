@@ -239,8 +239,8 @@ export function joinSuggestions(suggestions, restSeconds, current = []) {
   return { steps, added: numbers.length, repeated: chosen.length - numbers.length }
 }
 
-// A sugestão de onde as etapas vieram: os mesmos alongamentos, na mesma ordem. Sequência
-// montada ou mudada pela pessoa não vem de nenhuma.
+// A sugestão que tem os mesmos alongamentos, na mesma ordem. Ajustar tempos e descansos não
+// muda a resposta; pôr, tirar ou trocar alongamentos de lugar, sim.
 export function suggestionOf(steps) {
   const numbers = new Set(steps.filter(({ isBreak }) => !isBreak).map(({ stretch }) => stretch))
   const order = [...numbers].join()

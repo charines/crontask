@@ -57,6 +57,12 @@ try {
       <div style="width:88mm;height:88mm;margin-top:3mm">${qrSvg}</div>
       <div style="font-size:7mm;font-weight:700">${address}</div>
     </div>`)
+  // Sem isto, o fundo escuro do app vaza no pé da folha, e o PDF leva o título da página do desenho.
+  await page.evaluate(() => {
+    document.documentElement.style.background = '#fff'
+    document.body.style.background = '#fff'
+    document.title = 'Cartaz do CronTask'
+  })
   await page.pdf({ path: `${OUTPUT}/cartaz.pdf`, format: 'A4', printBackground: true, pageRanges: '1' })
 } finally {
   await browser.close()

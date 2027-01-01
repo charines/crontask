@@ -6,7 +6,7 @@ const ACTION = 'flex w-full min-h-11 items-center justify-center gap-2 text-sm f
 const IMAGE = { path: '/compartilhar/convite.png', name: 'crontask.png' };
 const TITLE = 'Mais formas de compartilhar';
 
-// Fica no corpo da página, sem janela por cima do treino.
+// Fica no corpo da página, sem janela por cima da sessão.
 export default function Share({ suggestion }) {
   const [isOpen, setIsOpen] = useState(false);
   const { url, whatsappUrl } = inviteTo(suggestion);
