@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import HealthNotice from '../components/HealthNotice';
 import PageHeader from '../components/PageHeader';
 import PageLink from '../components/PageLink';
+import Share from '../components/Share';
 
 function Section({ title, children }) {
   return (
@@ -69,6 +70,9 @@ export default function AboutPage({ onNavigate, onBack }) {
         >
           Ver alongamentos
         </PageLink>
+        <div className="mt-4">
+          <Share />
+        </div>
       </div>
     </motion.div>
   );
