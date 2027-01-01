@@ -19,7 +19,7 @@ import { readSetting } from '../settings';
 import { writeStored } from '../storage';
 import { durationProblem, MAX_NAME_LENGTH } from '../sequence/sequence';
 
-export default function ConfigPage({ sequenceName, onRename, activities, onAdd, onChangeStep, onDelete, onMove, onClear, onStart, onBack, notice, onCloseNotice }) {
+export default function ConfigPage({ sequenceName, onRename, activities, onAdd, onChangeStep, onDelete, onMove, onClear, onStart, onBack, saveWarning, notice, onCloseNotice }) {
   const [sequenceDraft, setSequenceDraft] = useState(sequenceName);
   const [editingId, setEditingId] = useState(null);
   const [name, setName] = useState('');
@@ -75,6 +75,7 @@ export default function ConfigPage({ sequenceName, onRename, activities, onAdd, 
         )}
       </div>
 
+      {saveWarning}
       {notice && <Notice {...notice} onClose={onCloseNotice} />}
 
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-8">

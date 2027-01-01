@@ -43,14 +43,17 @@ const SUGGESTION_REST_KEY = 'crontask_suggestion_rest';
 const TICK_MS = 200;
 // Uma sequência tem poucos KB; acima disso, o arquivo não veio do app e não caberia no aparelho.
 const MAX_FILE_BYTES = 1024 * 1024;
-const NOT_SAVING_LINES = [
-  'O navegador está sem espaço ou não deixa o site guardar dados.',
-  'O que você mudar agora se perde ao fechar. Para não perder, use “Salvar todas em arquivo”.'
-];
-const COPY_PENDING_LINES = [
-  'Falta espaço para guardar a cópia dos dados antigos.',
-  'Baixe a cópia e toque em “Descartar cópia” para voltar a salvar.'
-];
+// O que impede de salvar, e o que dizer à pessoa.
+const SAVE_PROBLEMS = {
+  copy: [
+    'Falta espaço para guardar a cópia dos dados antigos.',
+    'Baixe a cópia e toque em “Descartar cópia” para voltar a salvar.'
+  ],
+  list: [
+    'O navegador está sem espaço ou não deixa o site guardar dados.',
+    'O que você mudar agora se perde ao fechar. Para não perder, salve as sequências em arquivo.'
+  ]
+};
 
 function loadSaved() {
   const saved = readStored(LIBRARY_KEY);
@@ -82,7 +85,8 @@ export default function App() {
   // As sugestões marcadas para juntar, na ordem. Não ficam salvas.
   const [chosen, setChosen] = useState([]);
   const [damagedCopy, setDamagedCopy] = useState(loaded.damagedCopy);
-  const [isSaving, setIsSaving] = useState(true);
+  // Uma das chaves de SAVE_PROBLEMS, ou null com tudo salvo.
+  const [saveProblem, setSaveProblem] = useState(null);
   const [isSoundOn, setIsSoundOn] = useState(() => readSetting(SOUND_KEY, true, value => typeof value === 'boolean'));
   const [notice, setNotice] = useState(null);
   const [session, setSession] = useState(null);
@@ -104,16 +108,23 @@ export default function App() {
   });
 
   useEffect(() => {
-    // Sem a cópia guardada, gravar a lista apagaria o único original dos dados estragados.
-    const isCopySafe = damagedCopy ? writeStored(DAMAGED_COPY_KEY, JSON.stringify(damagedCopy)) : true;
-    if (!damagedCopy) removeStored(DAMAGED_COPY_KEY);
-    const wasSaved = isCopySafe && writeStored(LIBRARY_KEY, JSON.stringify(library));
-    // Só depois de a lista estar gravada.
-    if (wasSaved) removeStored(LEGACY_KEY);
+    const save = () => {
+      // Sem a cópia guardada, gravar a lista apagaria o único original dos dados estragados.
+      if (damagedCopy && !writeStored(DAMAGED_COPY_KEY, JSON.stringify(damagedCopy))) return 'copy';
+      if (!writeStored(LIBRARY_KEY, JSON.stringify(library))) return 'list';
+      // Só depois de a lista estar gravada.
+      removeStored(LEGACY_KEY);
+      return null;
+    };
     // Só depois de tentar gravar se sabe se o aparelho aceitou.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsSaving(wasSaved);
+    setSaveProblem(save());
   }, [library, damagedCopy]);
+
+  const discardDamagedCopy = () => {
+    removeStored(DAMAGED_COPY_KEY);
+    setDamagedCopy(null);
+  };
 
   const addSteps = (form) => {
     const { steps, errors } = createSteps(form);
@@ -297,6 +308,8 @@ export default function App() {
     };
   }, [isRunning]);
 
+  const saveWarning = saveProblem && <Notice title="Nada está sendo salvo" lines={SAVE_PROBLEMS[saveProblem]} />;
+
   return (
     <Shell>
       <AnimatePresence mode="wait" initial={false}>
@@ -310,9 +323,9 @@ export default function App() {
                 lines={damagedCopy.errors}
                 action={{ label: 'Baixar cópia', onClick: () => downloadText('copia_descartada.json', damagedCopy.content) }}
                 closeLabel="Descartar cópia"
-                onClose={() => setDamagedCopy(null)}
+                onClose={discardDamagedCopy}
               />}
-              {!isSaving && <Notice title="Nada está sendo salvo" lines={damagedCopy ? COPY_PENDING_LINES : NOT_SAVING_LINES} />}
+              {saveWarning}
               {notice && <Notice {...notice} onClose={() => setNotice(null)} />}
             </>}
             onImport={importFile}
@@ -363,6 +376,7 @@ export default function App() {
             onClear={clearAll}
             onStart={() => startSequence(openId)}
             onBack={showPage}
+            saveWarning={saveWarning}
             notice={notice}
             onCloseNotice={() => setNotice(null)}
           />
