@@ -6,17 +6,27 @@ Funcionalidade nova ou mudança de comportamento, mesmo pedida em linguagem
 natural, segue as skills do fork do Matt Pocock: `grill-with-docs` →
 `to-spec` (seams aprovados) → `to-tickets` (fatias aprovadas) → `implement`
 (`tdd` nos seams combinados, depois `code-review`) → PR em rascunho. Bug
-começa por `diagnosing-bugs`. Cada etapa termina na aprovação explícita do
-Charles.
+começa por `diagnosing-bugs`. O que precisa do ok do Charles está na escada de
+autonomia, abaixo.
 
 - **Sessão nova:** `git submodule update --init --depth 1`, senão os symlinks
   de `.claude/skills/` ficam quebrados. Ver `.claude/skills/FLUXO_ORIGEM.md`.
 - **Testes:** nenhum teste antes de os seams serem confirmados com o Charles.
   Vermelho antes do verde, uma fatia por vez, com `npm test`.
-- **Git:** neste projeto o agente pode commitar e dar push em branch
-  `vibe/<assunto>` e abrir PR em rascunho (exceção à regra global). Nunca
-  commitar ou dar push na `main`, force-push ou merge sem pedido explícito.
+- **Escada de autonomia** (confiança do Charles no agente: 50%, desde 1/1/2027;
+  a mesma ideia do Vitrine Post; só o Charles muda o número):
+  - **Com a spec e o plano aprovados uma vez, sem pedir de novo:** criar a branch
+    `vibe/<assunto>`, rodar comandos locais, testes e código com TDD, commit, push
+    e PR em rascunho. O plano traz os seams, e o vermelho aparece no PR.
+  - **Sempre com o ok do Charles:** merge (publica direto no site), configuração na
+    Vercel, no GitHub ou no DNS, e decisão de produto que a spec não cobre.
+  - **Nunca, em nenhum degrau:** commit ou push na `main`, force-push, e senhas ou
+    chaves no chat, no código ou nos logs (o Charles configura direto no serviço).
+  - **Para subir:** ter CI no GitHub, com testes e build em todo PR, e uma retro
+    com o Charles.
 - **Antes do PR:** `./scripts/preflight.sh` passando.
+- **CI:** o GitHub Actions (`.github/workflows/ci.yml`) roda o `preflight.sh` em todo PR.
+  Não dizer que os testes passaram no PR sem o check `ci` verde.
 
 ## Stack
 
@@ -82,6 +92,7 @@ Charles.
   variante `short:` do Tailwind compacta o timer em telas baixas.
 - Persistência é só `localStorage` — não há backend. Dados salvos podem vir
   estragados: ler sempre com tratamento, nunca com `JSON.parse` direto.
+  O navegador também pode bloquear ou encher: ler e gravar só por `src/storage.js`.
 
 ## Agent skills
 
