@@ -34,6 +34,15 @@ describe('armazenamento do aparelho', () => {
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1)
   })
 
+  test('arquivo que o aparelho não consegue ler gera aviso', async () => {
+    render(<App />)
+    const file = new File(['[]'], 'treino.json', { type: 'application/json' })
+    file.text = () => Promise.reject(new DOMException('sumiu', 'NotFoundError'))
+    await userEvent.upload(screen.getByLabelText('Importar de um arquivo'), file)
+
+    expect(await screen.findByText('Não deu para ler o arquivo')).toBeInTheDocument()
+  })
+
   test('com o armazenamento bloqueado, o app abre, funciona e avisa', async () => {
     const refuse = () => { throw new DOMException('bloqueado', 'SecurityError') }
     for (const method of ['getItem', 'setItem', 'removeItem']) vi.spyOn(Storage.prototype, method).mockImplementation(refuse)
