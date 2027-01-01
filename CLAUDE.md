@@ -17,6 +17,8 @@ Charles.
   `vibe/<assunto>` e abrir PR em rascunho (exceção à regra global). Nunca
   commitar ou dar push na `main`, force-push ou merge sem pedido explícito.
 - **Antes do PR:** `./scripts/preflight.sh` passando.
+- **CI:** o GitHub Actions (`.github/workflows/ci.yml`) roda o `preflight.sh` em todo PR.
+  Não dizer que os testes passaram no PR sem o check `ci` verde.
 
 ## Stack
 
