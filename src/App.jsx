@@ -28,6 +28,7 @@ import { back, pause, read, resume, skip, start } from './session/session';
 import { readSetting } from './settings';
 import { pageAt } from './site/pages';
 import { enableSound, playSound } from './sound';
+import { readStored, removeStored, writeStored } from './storage';
 import { DEFAULT_REST_SECONDS, joinedName, joinSuggestions, MAX_REST_SECONDS } from './suggestions/suggestions';
 import { useScreenWakeLock } from './useScreenWakeLock';
 import { useSessionCues } from './useSessionCues';
@@ -42,17 +43,21 @@ const SUGGESTION_REST_KEY = 'crontask_suggestion_rest';
 const TICK_MS = 200;
 // Uma sequência tem poucos KB; acima disso, o arquivo não veio do app e não caberia no aparelho.
 const MAX_FILE_BYTES = 1024 * 1024;
+const NOT_SAVING_LINES = [
+  'O navegador está sem espaço ou não deixa o site guardar dados.',
+  'O que você mudar agora se perde ao fechar. Para não perder, use “Salvar todas em arquivo”.'
+];
 
 function loadSaved() {
-  const saved = localStorage.getItem(LIBRARY_KEY);
-  const legacy = localStorage.getItem(LEGACY_KEY);
+  const saved = readStored(LIBRARY_KEY);
+  const legacy = readStored(LEGACY_KEY);
   const { library, errors } = readLibrary(saved, legacy);
   return { library, damagedCopy: errors.length > 0 ? { content: saved ?? legacy, errors } : loadDamagedCopy() };
 }
 
 function loadDamagedCopy() {
   try {
-    const { content, errors } = JSON.parse(localStorage.getItem(DAMAGED_COPY_KEY));
+    const { content, errors } = JSON.parse(readStored(DAMAGED_COPY_KEY));
     return typeof content === 'string' && Array.isArray(errors) ? { content, errors } : null;
   } catch {
     return null;
@@ -73,6 +78,7 @@ export default function App() {
   // As sugestões marcadas para juntar, na ordem. Não ficam salvas.
   const [chosen, setChosen] = useState([]);
   const [damagedCopy, setDamagedCopy] = useState(loaded.damagedCopy);
+  const [isSaving, setIsSaving] = useState(true);
   const [isSoundOn, setIsSoundOn] = useState(() => readSetting(SOUND_KEY, true, value => typeof value === 'boolean'));
   const [notice, setNotice] = useState(null);
   const [session, setSession] = useState(null);
@@ -95,14 +101,17 @@ export default function App() {
 
   // Precisa vir antes do efeito que grava a lista por cima dos dados estragados.
   useEffect(() => {
-    if (damagedCopy) localStorage.setItem(DAMAGED_COPY_KEY, JSON.stringify(damagedCopy));
-    else localStorage.removeItem(DAMAGED_COPY_KEY);
+    if (damagedCopy) writeStored(DAMAGED_COPY_KEY, JSON.stringify(damagedCopy));
+    else removeStored(DAMAGED_COPY_KEY);
   }, [damagedCopy]);
 
   useEffect(() => {
-    localStorage.setItem(LIBRARY_KEY, JSON.stringify(library));
+    const wasSaved = writeStored(LIBRARY_KEY, JSON.stringify(library));
     // Só depois de a lista estar gravada.
-    localStorage.removeItem(LEGACY_KEY);
+    if (wasSaved) removeStored(LEGACY_KEY);
+    // Só depois de tentar gravar se sabe se o aparelho aceitou.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsSaving(wasSaved);
   }, [library]);
 
   const addSteps = (form) => {
@@ -187,7 +196,7 @@ export default function App() {
 
   const toggleSound = () => {
     if (!isSoundOn) enableSound();
-    localStorage.setItem(SOUND_KEY, JSON.stringify(!isSoundOn));
+    writeStored(SOUND_KEY, JSON.stringify(!isSoundOn));
     setIsSoundOn(!isSoundOn);
   };
 
@@ -204,7 +213,7 @@ export default function App() {
   };
 
   const changeSuggestionRest = (seconds) => {
-    localStorage.setItem(SUGGESTION_REST_KEY, JSON.stringify(seconds));
+    writeStored(SUGGESTION_REST_KEY, JSON.stringify(seconds));
     setSuggestionRest(seconds);
   };
 
@@ -302,6 +311,7 @@ export default function App() {
                 closeLabel="Descartar cópia"
                 onClose={() => setDamagedCopy(null)}
               />}
+              {!isSaving && <Notice title="Nada está sendo salvo" lines={NOT_SAVING_LINES} />}
               {notice && <Notice {...notice} onClose={() => setNotice(null)} />}
             </>}
             onImport={importFile}
