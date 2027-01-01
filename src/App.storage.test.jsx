@@ -33,4 +33,33 @@ describe('armazenamento do aparelho', () => {
     expect(await screen.findByText('O arquivo passa de 1 MB')).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1)
   })
+
+  test('com o armazenamento bloqueado, o app abre, funciona e avisa', async () => {
+    const refuse = () => { throw new DOMException('bloqueado', 'SecurityError') }
+    for (const method of ['getItem', 'setItem', 'removeItem']) vi.spyOn(Storage.prototype, method).mockImplementation(refuse)
+    render(<App />)
+
+    expect(await screen.findByText(NOT_SAVING)).toBeInTheDocument()
+    await importText(LIBRARY)
+    await press('Editar Treino A')
+    await press('Iniciar Sequência')
+    await press('Desligar som')
+    expect(await screen.findByText('Sessão Iniciando')).toBeInTheDocument()
+  })
+
+  test('sem espaço, a lista continua na tela, o que estava salvo fica, e o aviso some ao abrir espaço', async () => {
+    localStorage.setItem('crontask_sequences', LIBRARY)
+    limitStorage(400)
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    render(<App />)
+    expect(screen.queryByText(NOT_SAVING)).not.toBeInTheDocument()
+
+    await importText(JSON.stringify([{ name: 'Grande', steps: Array(10).fill({ name: 'Salto', durationSeconds: 3 }) }]))
+    expect(await screen.findByText(NOT_SAVING)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Grande', level: 3 })).toBeInTheDocument()
+    expect(saved()).toContain('Treino A')
+
+    await press('Apagar Grande')
+    expect(screen.queryByText(NOT_SAVING)).not.toBeInTheDocument()
+  })
 })
