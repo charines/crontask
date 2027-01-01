@@ -40,6 +40,8 @@ const SOUND_KEY = 'crontask_sound';
 const DAMAGED_COPY_KEY = 'crontask_damaged_copy';
 const SUGGESTION_REST_KEY = 'crontask_suggestion_rest';
 const TICK_MS = 200;
+// Uma sequência tem poucos KB; acima disso, o arquivo não veio do app e não caberia no aparelho.
+const MAX_FILE_BYTES = 1024 * 1024;
 
 function loadSaved() {
   const saved = localStorage.getItem(LIBRARY_KEY);
@@ -125,8 +127,10 @@ export default function App() {
     return true;
   };
 
-  const importFile = (text, fileName) => {
-    const { sequences, errors } = importSequences(text, fileName);
+  const importFile = async (file) => {
+    const { sequences, errors } = file.size > MAX_FILE_BYTES
+      ? { sequences: [], errors: ['O arquivo passa de 1 MB'] }
+      : importSequences(await file.text(), file.name);
     if (errors.length > 0) {
       setNotice({ title: 'Arquivo não importado', lines: errors });
       return;
