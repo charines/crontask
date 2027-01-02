@@ -5,7 +5,7 @@
 Funcionalidade nova ou mudança de comportamento, mesmo pedida em linguagem
 natural, segue as skills do fork do Matt Pocock: `grill-with-docs` →
 `to-spec` (seams aprovados) → `to-tickets` (fatias aprovadas) → `implement`
-(`tdd` nos seams combinados, depois `code-review`) → PR em rascunho. Bug
+(`tdd` nos seams combinados, depois `code-review`) → análise final → PR. Bug
 começa por `diagnosing-bugs`. O que precisa do ok do Charles está na escada de
 autonomia, abaixo.
 
@@ -13,17 +13,23 @@ autonomia, abaixo.
   de `.claude/skills/` ficam quebrados. Ver `.claude/skills/FLUXO_ORIGEM.md`.
 - **Testes:** nenhum teste antes de os seams serem confirmados com o Charles.
   Vermelho antes do verde, uma fatia por vez, com `npm test`.
-- **Escada de autonomia** (confiança do Charles no agente: 50%, desde 1/1/2027;
-  a mesma ideia do Vitrine Post; só o Charles muda o número):
-  - **Com a spec e o plano aprovados uma vez, sem pedir de novo:** criar a branch
-    `vibe/<assunto>`, rodar comandos locais, testes e código com TDD, commit, push
-    e PR em rascunho. O plano traz os seams, e o vermelho aparece no PR.
-  - **Sempre com o ok do Charles:** merge (publica direto no site), configuração na
-    Vercel, no GitHub ou no DNS, e decisão de produto que a spec não cobre.
-  - **Nunca, em nenhum degrau:** commit ou push na `main`, force-push, e senhas ou
+- **Escada de autonomia** (confiança do Charles no agente: 70%, desde 1/1/2027,
+  depois da retro; antes, 50%; só o Charles muda o número):
+  - **Com a spec e os seams aprovados, sem pedir de novo:** mostrar o plano de cada
+    ticket e seguir, com TDD, até o PR, o merge e a conferência do site no ar.
+  - **Merge pelo agente:** só com o check `ci` verde no último commit, conferido logo
+    antes, e com a análise final feita. Vermelho, pendente ou ausente: parar e avisar.
+    Até três PRs por rodada. Depois, conferir a publicação e avisar o Charles.
+  - **O merge espera o teste do Charles no celular, pela prévia,** quando mexe em som,
+    vibração, tela acesa ou compartilhar.
+  - **Sempre com o ok do Charles:** spec, seams, textos públicos, decisão de produto que
+    a spec não cobre, risco aceito na análise final e configuração na Vercel, no GitHub
+    ou no DNS.
+  - **Nunca, em nenhum degrau:** commit ou push direto na `main`, force-push, e senhas ou
     chaves no chat, no código ou nos logs (o Charles configura direto no serviço).
-  - **Para subir:** ter CI no GitHub, com testes e build em todo PR, e uma retro
-    com o Charles.
+- **Análise final:** todo ticket termina com a análise de segurança e exposição de
+  `docs/agents/security-review.md`, depois do `code-review` e antes do merge. O
+  resultado vai no PR, em `## Segurança e exposição`.
 - **Antes do PR:** `./scripts/preflight.sh` passando.
 - **CI:** o GitHub Actions (`.github/workflows/ci.yml`) roda o `preflight.sh` em todo PR.
   Não dizer que os testes passaram no PR sem o check `ci` verde.
